@@ -131,7 +131,7 @@ export const pt: Dictionary = {
         badge: "Em desenvolvimento",
         hook: "Uma plataforma para descobrir eventos no Chile, com o mapa no centro.",
         why: "Mostra o que acontece por perto em um mapa, em vez de espalhado pelas redes sociais.",
-        detail: "Lidero a arquitetura: app em Flutter, backend em Go e PostgreSQL com PostGIS para consultas geoespaciais. Em desenvolvimento; a landing já está no ar.",
+        detail: "Fundei e lidero a arquitetura: app em Flutter, backend em Go e PostgreSQL com PostGIS para consultas geoespaciais. Em desenvolvimento; a landing já está no ar.",
       },
       mousecraft: {
         domain: "Entrada · Rust",

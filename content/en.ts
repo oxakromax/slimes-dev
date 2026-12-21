@@ -125,7 +125,7 @@ export const en: Dictionary = {
       eventus: {
         hook: "A map-first platform to discover events across Chile.",
         why: "Shows what's happening nearby on a map instead of across scattered social feeds.",
-        detail: "I lead the architecture: Flutter app, Go backend, PostgreSQL with PostGIS for geospatial queries. In development; the landing page is live.",
+        detail: "I founded it and lead the architecture: Flutter app, Go backend, PostgreSQL with PostGIS for geospatial queries. In development; the landing page is live.",
       },
       mousecraft: {
         hook: "Per-application mouse button remapping for Linux and Windows.",
