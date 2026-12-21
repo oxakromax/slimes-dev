@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <title>Nicolás Hidalgo — símbolo</title>
+    <rect x="3" y="3" width="94" height="94" rx="18" fill="none" stroke="#1F3A5F" stroke-width="5"/>
+    <g fill="#1F3A5F">
+      <rect x="22" y="26" width="8" height="48"/>
+      <rect x="46" y="26" width="8" height="48"/>
+      <rect x="70" y="26" width="8" height="48"/>
+      <polygon points="22,26 30,26 54,74 46,74"/>
+      <circle cx="26" cy="26" r="5.5"/>
+    </g>
+    <path d="M54 39 C 67 39, 57 61, 70 61" fill="none" stroke="#2F6FA3" stroke-width="6"/>
+    <circle cx="50" cy="74" r="5.5" fill="#2F6FA3"/>
+</svg>
