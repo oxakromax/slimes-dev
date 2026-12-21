@@ -78,7 +78,6 @@ export const projects: ProjectBase[] = [
     categories: ["oss", "ventures"],
     tags: ["Go", "Echo", "PostgreSQL", "Flutter"],
     repo: `${GH}/Backend_UipathMonitor`,
-    live: "https://oxakromax.github.io",
   },
 ];
 
