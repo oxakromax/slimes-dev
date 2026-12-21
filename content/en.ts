@@ -32,13 +32,13 @@ export const en: Dictionary = {
   hero: {
     status: "Available for consulting · Santiago, Chile (CLT)",
     tagline: "Software architecture · Engineering",
-    title: "Software architecture and production systems, built to last.",
-    lead: "I'm Nicolás Hidalgo, an independent software architect. I help teams design resilient web platforms, give AI agents safe access to real systems, and ship the low-level tooling that holds it all together.",
+    title: "Software architecture and systems that hold up in production.",
+    lead: "I'm Nicolás Hidalgo, an independent software architect. I help teams design reliable web platforms, give AI agents safe access to real systems, and ship the low-level tooling that holds it all together.",
     ctaPrimary: "Start a conversation",
     ctaSecondary: "See the work",
     proof: ["Building software since 2015", "Tech lead since 2021", "Co-founder of 2 software companies"],
     schematic: {
-      label: "Practice map",
+      label: "Focus areas",
       tiers: [
         { title: "Enterprise platforms", stack: "Next.js · GraphQL · PostgreSQL" },
         { title: "AI & developer tooling", stack: "MCP · LLM agents · automation" },
@@ -72,7 +72,7 @@ export const en: Dictionary = {
           "Human approvals and secret handling for agents",
           "Token- and cost-efficient context design",
         ],
-        engagement: "Prototype · production rollout · enablement",
+        engagement: "Prototype · production rollout · team training",
       },
       {
         title: "Automation & systems",
@@ -97,7 +97,7 @@ export const en: Dictionary = {
         hook: "Approve an agent's request for a secret on your phone, with your fingerprint.",
         why: "AI agents get tokens and yes/no approvals without secrets ever passing through chat, logs or config files.",
         detail:
-          "PC and phone pair once with a QR and a 6-digit code, no accounts. Answers are signed by a fingerprint-gated Android Keystore key; the Cloudflare relay only ever stores ciphertext. Written protocol, threat model and shared test vectors across Go, TypeScript and Dart.",
+          "PC and phone pair once with a QR and a 6-digit code, no accounts. Answers are signed by a fingerprint-gated Android Keystore key; the Cloudflare relay only ever stores ciphertext. Documented protocol, threat model and shared test vectors across Go, TypeScript and Dart.",
       },
       "mcp-lazy": {
         hook: "Starts MCP servers only when a tool is actually called.",
@@ -150,7 +150,7 @@ export const en: Dictionary = {
     lead: "Four rules I hold myself to, on client work and on my own projects.",
     items: [
       {
-        title: "Boring core, sharp edges",
+        title: "Stable core, selective bets",
         body: "Proven technology for the parts that must not fail. Novelty only where it buys a real advantage, and with a way back.",
       },
       {
@@ -163,7 +163,7 @@ export const en: Dictionary = {
       },
       {
         title: "Leave the team stronger",
-        body: "Standards, reviews and documentation, so the system and the people running it outlive my engagement.",
+        body: "Standards, reviews and documentation, so the system and the team keep running well after I leave.",
       },
     ],
   },
@@ -177,7 +177,7 @@ export const en: Dictionary = {
         role: "Co-founder, technical lead",
         org: "Trevaska",
         href: "https://trevaska.com",
-        body: "Consultancy for automation, custom software, AI and architecture for mid-size companies in Chile.",
+        body: "Automation, custom software, AI and architecture consultancy for mid-size companies in Chile.",
       },
       {
         period: "Nov 2026 — now",

@@ -32,58 +32,58 @@ export const pt: Dictionary = {
   hero: {
     status: "Disponível para consultoria · Santiago, Chile (CLT)",
     tagline: "Arquitetura de software · Engenharia",
-    title: "Arquitetura de software e sistemas em produção, feitos para durar.",
-    lead: "Sou Nicolás Hidalgo, arquiteto de software independente. Ajudo times a projetar plataformas web resilientes, a dar aos agentes de IA acesso seguro a sistemas reais e a entregar as ferramentas de baixo nível que sustentam tudo isso.",
+    title: "Arquitetura de software e sistemas que se mantêm firmes em produção.",
+    lead: "Sou Nicolás Hidalgo, arquiteto de software independente. Ajudo times a projetar plataformas web sólidas, dar aos agentes de IA acesso seguro a sistemas reais e construir as ferramentas de baixo nível que sustentam a operação.",
     ctaPrimary: "Vamos conversar",
     ctaSecondary: "Ver projetos",
     proof: ["Desenvolvendo software desde 2015", "Tech lead desde 2021", "Cofundador de 2 empresas de software"],
     schematic: {
-      label: "Mapa de atuação",
+      label: "Áreas de atuação",
       tiers: [
         { title: "Plataformas corporativas", stack: "Next.js · GraphQL · PostgreSQL" },
         { title: "IA e ferramentas para devs", stack: "MCP · agentes LLM · automação" },
         { title: "Sistemas e segurança", stack: "Rust · Linux · criptografia E2E" },
       ],
-      caption: "Publicado como countersign, mcp-lazy, swell",
+      caption: "Exemplos: countersign, mcp-lazy, swell",
     },
   },
   services: {
     index: "01",
     title: "O que eu faço",
-    lead: "Três tipos de trabalho, muitas vezes no mesmo projeto. Posso dar consultoria, liderar um time em tempo parcial ou construir eu mesmo.",
+    lead: "Três tipos de trabalho, muitas vezes no mesmo projeto. Posso dar consultoria, liderar um time em tempo parcial ou desenvolver eu mesmo.",
     items: [
       {
         title: "Arquitetura de plataformas",
         summary: "Plataformas web que sobrevivem ao segundo ano: fronteiras claras, contratos tipados e infraestrutura sem surpresas.",
         items: [
-          "Revisões de arquitetura e registros de decisão",
-          "Bases em Next.js / React + GraphQL + PostgreSQL",
+          "Revisões de arquitetura e registros de decisão (ADRs)",
+          "Base técnica em Next.js / React + GraphQL + PostgreSQL",
           "Autenticação (Entra ID, SSO), cache e filas de jobs",
           "Modernização de legado sem reescrever tudo de uma vez",
         ],
-        engagement: "Consultoria · tech lead fracionado · desenvolvimento",
+        engagement: "Consultoria · tech lead em tempo parcial · desenvolvimento",
       },
       {
         title: "IA e ferramentas MCP",
-        summary: "Agentes LLM trabalhando com seus sistemas reais, com estrutura, limites e uma pessoa aprovando.",
+        summary: "Agentes LLM integrados aos seus sistemas reais, com estrutura, limites e aprovação humana.",
         items: [
           "Servidores MCP para ferramentas e operações internas",
           "Fluxos com agentes para times de engenharia",
-          "Aprovações humanas e gestão de segredos para agentes",
-          "Desenho de contexto eficiente em tokens e custo",
+          "Aprovação humana e gestão de segredos para agentes",
+          "Desenho de contexto eficiente em tokens e custos",
         ],
         engagement: "Protótipo · produção · capacitação",
       },
       {
         title: "Automação e sistemas",
-        summary: "O trabalho pouco glamoroso que economiza horas todos os dias, de integrações ERP a ferramentas nativas.",
+        summary: "O trabalho de bastidores que economiza horas todos os dias, de integrações com ERP a ferramentas nativas.",
         items: [
           "RPA com UiPath e Power Automate",
           "Integração de ERP: SAP, Infor M3",
           "Monitoramento, sincronização em tempo real e pipelines de dados",
           "Ferramentas nativas e para Linux em Rust",
         ],
-        engagement: "Descoberta · entrega · suporte de longo prazo",
+        engagement: "Diagnóstico · entrega · suporte de longo prazo",
       },
     ],
   },
@@ -98,7 +98,7 @@ export const pt: Dictionary = {
         hook: "Aprove no celular, com sua digital, quando um agente pede um segredo.",
         why: "Agentes de IA recebem tokens e aprovações sem que os segredos passem pelo chat, por logs ou por arquivos de configuração.",
         detail:
-          "PC e celular se pareiam uma vez com um QR e um código de 6 dígitos, sem contas. As respostas são assinadas por uma chave do Android Keystore protegida pela digital; o relay na Cloudflare só armazena texto cifrado. Protocolo escrito, modelo de ameaças e vetores de teste compartilhados entre Go, TypeScript e Dart.",
+          "PC e celular se pareiam uma vez com um QR code e um código de 6 dígitos, sem contas. As respostas são assinadas por uma chave do Android Keystore protegida pela digital; o relay na Cloudflare só armazena texto cifrado. Protocolo documentado, modelo de ameaças e vetores de teste compartilhados entre Go, TypeScript e Dart.",
       },
       "mcp-lazy": {
         hook: "Inicia servidores MCP só quando uma ferramenta é realmente chamada.",
@@ -114,23 +114,23 @@ export const pt: Dictionary = {
       },
       swell: {
         badge: "v1.3 · 5 pacotes",
-        hook: "Um cliente nativo e rápido do TIDAL com reprodução Hi-Res bit a bit.",
+        hook: "Um cliente nativo e rápido do TIDAL com reprodução Hi-Res bit-perfect.",
         why: "Toca FLAC de 24 bits/192 kHz sem alterações usando 61 MB de memória, contra 131 MB do cliente de referência no Linux.",
         detail:
-          "Rust, GTK 4 e GStreamer, com layout adaptável de telas de celular a monitores largos; o cache local mostra 1.295 favoritas 0,42 s após abrir. Pacotes para Flatpak, deb, rpm, macOS e Windows; AUR a caminho. Não oficial, sem afiliação com o TIDAL.",
+          "Rust, GTK 4 e GStreamer, com layout adaptável de telas de celular a janelas amplas; o cache local mostra 1.295 favoritos 0,42 s após abrir. Pacotes para Flatpak, deb, rpm, macOS e Windows; AUR a caminho. Não oficial, sem afiliação com o TIDAL.",
       },
       "root-lease": {
         domain: "Segurança · Linux",
         hook: "Sudo temporário que vive só na RAM e expira sozinho.",
-        why: "Dá acesso root a agentes e scripts por um período limitado, sem regras permanentes sem senha no disco.",
+        why: "Dá acesso root a agentes e scripts por um período limitado, sem deixar regras permanentes de acesso sem senha em disco.",
         detail:
           "Aprovação com PIN (hash scrypt, bloqueio após 3 falhas) ou pelo celular via Countersign, onde o próprio root verifica a assinatura do telefone. Expira por timer do systemd e some ao reiniciar.",
       },
       eventus: {
         domain: "Plataforma · Go · Flutter",
         badge: "Em desenvolvimento",
-        hook: "Uma plataforma para descobrir eventos no Chile, com o mapa no centro.",
-        why: "Mostra o que acontece por perto em um mapa, em vez de espalhado pelas redes sociais.",
+        hook: "Uma plataforma centrada no mapa para descobrir eventos no Chile.",
+        why: "Mostra em um mapa o que acontece por perto, em vez de espalhado pelas redes sociais.",
         detail: "Fundei e lidero a arquitetura: app em Flutter, backend em Go e PostgreSQL com PostGIS para consultas geoespaciais. Em desenvolvimento; a landing já está no ar.",
       },
       mousecraft: {
@@ -143,7 +143,7 @@ export const pt: Dictionary = {
       "uipath-monitor": {
         badge: "TCC · 2023",
         hook: "Monitoramento de robôs UiPath. Meu trabalho de conclusão de curso.",
-        why: "Dá aos times de operação de RPA um só lugar para ver a saúde e as falhas dos robôs em todos os processos.",
+        why: "Dá aos times de operação de RPA um só lugar para acompanhar o estado e as falhas dos robôs em todos os processos.",
         detail: "Três serviços: uma API REST em Go (Echo, GORM, PostgreSQL), um monitor que consulta a API do Orchestrator da UiPath e um front-end em Flutter.",
       },
     },
@@ -159,11 +159,11 @@ export const pt: Dictionary = {
     lead: "Quatro regras que sigo, em projetos de clientes e nos meus.",
     items: [
       {
-        title: "Núcleo chato, bordas afiadas",
+        title: "Base estável, apostas pontuais",
         body: "Tecnologia comprovada para o que não pode falhar. Novidade só onde traz vantagem real, e sempre com caminho de volta.",
       },
       {
-        title: "Segurança é parte do design",
+        title: "Segurança é parte da arquitetura",
         body: "Modelo de ameaças antes das funcionalidades. Segredos nunca passam por chat, logs ou arquivos de configuração; por isso existe o Countersign.",
       },
       {
@@ -171,8 +171,8 @@ export const pt: Dictionary = {
         body: "Afirmações de desempenho vêm com números e método. Se não consigo medir, digo isso em vez de chutar.",
       },
       {
-        title: "Deixar o time mais forte",
-        body: "Padrões, revisões e documentação, para que o sistema e quem o opera continuem bem depois que eu sair.",
+        title: "Deixar o time mais preparado",
+        body: "Padrões, revisões e documentação, para que o sistema e quem o opera continuem bem depois que eu sair do projeto.",
       },
     ],
   },
@@ -211,7 +211,7 @@ export const pt: Dictionary = {
         period: "2015 — hoje",
         role: "Engenheiro e consultor independente",
         org: "Autônomo",
-        body: "Software para empresas, startups e pessoas: integração de ERP, dashboards, sincronização em tempo real, sistemas de estoque e modernização de legado.",
+        body: "Software para empresas, startups e clientes individuais: integração de ERP, dashboards, sincronização em tempo real, sistemas de estoque e modernização de legado.",
       },
     ],
     photoAlt: "Retrato de Nicolás Hidalgo ao ar livre na cordilheira dos Andes com neve",
@@ -228,10 +228,10 @@ export const pt: Dictionary = {
   },
   contact: {
     index: "05",
-    title: "Tem um sistema para projetar, resgatar ou escalar?",
-    lead: "Conte sobre o sistema, o time e a restrição. Eu dou uma opinião honesta sobre se sou a pessoa certa.",
+    title: "Precisa projetar, resgatar ou escalar um sistema?",
+    lead: "Conte sobre o sistema, o time e as restrições. Digo com franqueza se sou a pessoa certa.",
     emailLabel: "E-mail",
-    overlap: "Baseado em Santiago, Chile. Fuso compatível com a costa leste dos EUA, o Brasil e quase toda a América Latina.",
+    overlap: "Em Santiago, Chile. Horário compatível com a costa leste dos EUA, o Brasil e quase toda a América Latina.",
     links: { github: "Código aberto", linkedin: "Trajetória" },
   },
   footer: {
