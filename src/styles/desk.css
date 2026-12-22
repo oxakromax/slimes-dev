@@ -239,7 +239,7 @@ html[data-desk] { scroll-padding-top: 0; }
   .sheet { padding: 20px; }
   .sheet h3 { font-size: 1.35rem; }
   [data-desk] .veil, .controls p { display: none; }
-  .controls { padding: 0 24px 24px; }
+  .controls { padding: 0 24px; }
   /* The picture above, the sheet below. */
   [data-desk] .act { --tall: 120vh; align-items: flex-end; padding: 0 16px 13vh; }
   [data-desk] .sheet { max-width: 560px; margin: 0 auto; }

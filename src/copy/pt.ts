@@ -51,9 +51,6 @@ export const pt: Dictionary = {
       other: "Sem {rooms}: as requisições seguem por outra rota.",
       none: "Sem {rooms}: não resta nenhuma rota.",
     },
-    replay: "Repetir",
-    pause: "Pausar animação",
-    resume: "Retomar animação",
     memory: {
       caption: "de memória com 12 servidores MCP configurados",
       estimate: "É uma estimativa, pela média por servidor.",

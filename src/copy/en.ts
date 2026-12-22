@@ -51,9 +51,6 @@ export const en: Dictionary = {
       other: "Without {rooms}: requests take another route.",
       none: "Without {rooms}: no route is left.",
     },
-    replay: "Replay",
-    pause: "Pause motion",
-    resume: "Resume motion",
     memory: {
       caption: "of memory with 12 MCP servers configured",
       estimate: "An estimate, from the average per server.",

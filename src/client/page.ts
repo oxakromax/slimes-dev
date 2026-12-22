@@ -77,9 +77,8 @@ const byKey = (e: KeyboardEvent) => { if (!["Shift", "Control", "Alt", "Meta"].i
 
 // ---- the desk --------------------------------------------------------------------------------------------------------
 let scene: DeskScene | undefined, loading = false, turn = 0, crashes = 0;
-const still = matchMedia("(prefers-reduced-motion: reduce)"), pause = one<HTMLButtonElement>("[data-pause]")!, pauseLabel = pause.textContent!;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
 let calm = still.matches;
-const setCalm = (on: boolean) => { calm = on; pause.textContent = on ? pause.dataset.resume! : pauseLabel; one("[data-replay]")!.hidden = on; };
 
 /** Without the scene the page goes back to a plain one, with every word in it, at the chapter that was being read. */
 function giveUp(e: unknown) {
@@ -123,7 +122,7 @@ async function start(opening: boolean) {
     progress({ code: 1 });
     const next = await mountScene({
       canvas, theme: currentTheme(), locale: desk.dataset.locale as Locale, chapters, calm, opening, full: /[?&]3d=full/.test(location.search),
-      onBuilt: () => progress({ built: 1 }), onRooms: showRooms, onMemory: showMemory, onCalm: () => setCalm(true),
+      onBuilt: () => progress({ built: 1 }), onRooms: showRooms, onMemory: showMemory, onCalm: () => { calm = true; },
       onHover: (i) => things.forEach((d, k) => d.classList.toggle("hot", k === i)),
       onPick: (i) => { things[i].open = true; },
     });
@@ -143,13 +142,10 @@ if ("desk" in root.dataset && !canDraw()) giveUp("No WebGL 2 context.");
 if ("desk" in root.dataset) {
   root.dataset.sheets = "";
   measure();
-  setCalm(calm);
   addEventListener("scroll", mark, { passive: true });
   addEventListener("resize", measure);
   new ResizeObserver(measure).observe(one("main")!);
-  still.addEventListener("change", () => { setCalm(still.matches); scene?.calm(calm); });
-  pause.addEventListener("click", () => { setCalm(!calm); scene?.calm(calm); });
-  one("[data-replay]")!.addEventListener("click", () => scene?.replay());
+  still.addEventListener("change", () => { calm = still.matches; scene?.calm(calm); });
   for (const b of modes) b.addEventListener("click", () => scene?.mode(b.dataset.mode as Mode));
   rooms.forEach((b, i) => b.addEventListener("click", () => scene?.toggleRoom(i)));
   things.forEach((d, i) => {

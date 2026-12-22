@@ -25,8 +25,6 @@ const { hero: h, desk: d } = Astro.props.t;
   </div>
   <div class="controls desk-only">
     <p data-hint data-other={d.rooms.other} data-none={d.rooms.none} aria-live="polite">{d.rooms.hint}</p>
-    <button type="button" class="btn" data-replay>{d.replay}</button>
-    <button type="button" class="btn" data-pause data-resume={d.resume}>{d.pause}</button>
     {/* The rooms of the drawing, for keyboards and screen readers: they show up when they get the focus. */}
     <div class="rooms" role="group" aria-label={d.rooms.label}>
       {ROOMS.map((r, i) => <button type="button" class="btn" data-room={i} aria-pressed="true">{r.id}</button>)}

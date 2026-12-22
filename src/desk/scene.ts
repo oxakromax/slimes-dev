@@ -36,7 +36,6 @@ export interface DeskScene {
   mode(m: Mode): void;
   toggleRoom(i: number): void;
   hover(i: number): void;
-  replay(): void;
   calm(on: boolean): void;
   /** The page changed size or height. */
   layout(): void;
@@ -259,7 +258,6 @@ export async function mountScene(o: SceneOptions): Promise<DeskScene> {
   return {
     mode(m) { mode = m; since = m === "tool" ? 0 : 10; shown = -1; },
     toggleRoom, hover, layout,
-    replay() { if (calm) return; T = 0; build = 0; front = -11; power = 0; manual = []; o.onRooms(manual, true); },
     calm(yes) { calm = yes; shown = -1; slow = 0; fresh = 3; },
     dispose() { cancelAnimationFrame(id); off.abort(); stage.dispose(); },
   };

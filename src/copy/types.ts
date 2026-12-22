@@ -50,9 +50,6 @@ export interface Desk {
   start: string;
   rail: string;
   rooms: { label: string; hint: string; /** Placeholder: {rooms}. */ other: string; /** Placeholder: {rooms}. */ none: string };
-  replay: string;
-  pause: string;
-  resume: string;
   /** Caption of the memory figure, and its three states. */
   memory: { caption: string; estimate: string; eager: string; lazy: string; tool: string };
   bench: string;
