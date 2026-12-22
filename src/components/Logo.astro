@@ -1,0 +1,16 @@
+---
+/** NH monogram (brand "B2 · Conexión en S"), themed through CSS variables. */
+interface Props { class?: string }
+---
+<svg viewBox="0 0 100 100" class={Astro.props.class ?? "h-8 w-8"} aria-hidden="true">
+  <rect x="3" y="3" width="94" height="94" rx="18" fill="none" stroke="var(--text-heading)" stroke-width="5"></rect>
+  <g fill="var(--text-heading)">
+    <rect x="22" y="26" width="8" height="48"></rect>
+    <rect x="46" y="26" width="8" height="48"></rect>
+    <rect x="70" y="26" width="8" height="48"></rect>
+    <polygon points="22,26 30,26 54,74 46,74"></polygon>
+    <circle cx="26" cy="26" r="5.5"></circle>
+  </g>
+  <path d="M54 39 C 67 39, 57 61, 70 61" fill="none" stroke="var(--brand-link)" stroke-width="6"></path>
+  <circle cx="50" cy="74" r="5.5" fill="var(--brand-link)"></circle>
+</svg>

@@ -1,0 +1,10 @@
+---
+import type { Dictionary, ProjectBase } from "@/copy/types";
+import ExternalLink from "./ExternalLink.astro";
+interface Props { p: ProjectBase; t: Dictionary }
+const { p, t } = Astro.props;
+---
+<p class="links">
+  {p.live ? <ExternalLink href={p.live} label={`${p.name}: ${t.ui.live}`}>{new URL(p.live).host}</ExternalLink> : null}
+  {p.repo ? <ExternalLink href={p.repo} label={`${p.name}: ${t.ui.github}`}>{t.ui.github}</ExternalLink> : null}
+</p>

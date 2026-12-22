@@ -1,0 +1,9 @@
+---
+import Page from "@/layouts/Page.astro";
+import { locales } from "@/lib/i18n";
+
+// English lives at "/".
+export const getStaticPaths = () => locales.filter((l) => l !== "en").map((lang) => ({ params: { lang }, props: { lang } }));
+const { lang } = Astro.props;
+---
+<Page lang={lang} />

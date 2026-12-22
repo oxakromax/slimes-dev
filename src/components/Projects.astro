@@ -1,0 +1,63 @@
+---
+import { links, projects } from "@/copy/projects";
+import type { Dictionary } from "@/copy/types";
+import { WORDS } from "@/desk/words";
+import type { Locale } from "@/lib/i18n";
+import Chapter from "./Chapter.astro";
+import Copy from "./Copy.astro";
+import ProjectLinks from "./ProjectLinks.astro";
+
+interface Props { t: Dictionary; lang: Locale }
+const { t, lang } = Astro.props, s = t.projects, m = t.desk.memory, label = `${s.index} / ${t.nav.projects}`;
+const [lazy, countersign, ...rest] = projects, tag = (p: (typeof projects)[number]) => [s.copy[p.id].domain ?? p.domain, s.copy[p.id].badge ?? p.badge].join(" · ");
+---
+<Chapter act="p1" id="projects" label={label} lead={s.lead} note={t.desk.notes.p1}>
+  <h3>{lazy.name}</h3>
+  <p>{s.copy[lazy.id].hook}</p>
+  <div class="desk-only">
+    <p class="figure" data-memory data-eager={WORDS[lang].memory}>{WORDS[lang].memory}</p>
+    <p class="sheet-small" data-caption data-estimate={m.estimate}>{m.caption}</p>
+    <div class="row">
+      {(["eager", "lazy", "tool"] as const).map((k) => <button type="button" class="btn" data-mode={k} aria-pressed={k === "eager" ? "true" : "false"}>{m[k]}</button>)}
+    </div>
+  </div>
+  <p class="flat-only">{s.copy[lazy.id].why}</p>
+  <details class="fold">
+    <summary>{t.ui.details}</summary>
+    <p>{s.copy[lazy.id].detail}</p>
+    <div class="command"><code>{lazy.cue}</code><Copy value={lazy.cue!} name={t.ui.copyCommand} label={t.ui.copy} done={t.ui.copied} /></div>
+    <p class="font-mono sheet-small">{tag(lazy)}</p>
+  </details>
+  <ProjectLinks p={lazy} t={t} />
+</Chapter>
+
+<Chapter act="p2" label={label} side="right" note={t.desk.notes.p2}>
+  <h3>{countersign.name}</h3>
+  <p>{s.copy[countersign.id].hook}</p>
+  <p>{s.copy[countersign.id].why}</p>
+  <details class="fold">
+    <summary>{t.ui.details}</summary>
+    <p>{s.copy[countersign.id].detail}</p>
+    <p class="font-mono sheet-small">{tag(countersign)}</p>
+  </details>
+  <ProjectLinks p={countersign} t={t} />
+</Chapter>
+
+<Chapter act="grid" label={label}>
+  <h3>{t.desk.bench}</h3>
+  <div class="bench">
+    {rest.map((p) => (
+      <details name="bench">
+        <summary><b>{p.name}</b><span>{s.copy[p.id].hook}</span></summary>
+        <p class="hook">{s.copy[p.id].hook}</p>
+        <p>{s.copy[p.id].why}</p>
+        <p>{s.copy[p.id].detail}</p>
+        <p class="font-mono sheet-small">{tag(p)}</p>
+        <ProjectLinks p={p} t={t} />
+      </details>
+    ))}
+  </div>
+  <p class="sheet-small">
+    {s.contrib.before}<a href={links.highTidePr} target="_blank" rel="noopener noreferrer" class="text-link underline underline-offset-4">{s.contrib.link}</a>{s.contrib.after}
+  </p>
+</Chapter>

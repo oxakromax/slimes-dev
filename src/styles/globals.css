@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "./desk.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* "Blueprint Monograph" tokens — brand palette from Marca personal */
+:root {
+  --bg-canvas: #f7f9fc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e4ebf4;
+  --border-hairline: #d1dceb;
+  --border-strong: #9eb4d1;
+  --text-primary: #333333;
+  --text-heading: #1f3a5f;
+  --text-muted: #565e6b;
+  --brand-primary: #1f3a5f;
+  --brand-on-primary: #ffffff;
+  --brand-link: #2a6494;
+  --accent-status: #16794c;
+  --accent-signal: #b45309;
+  --band-bg: #1f3a5f;
+  --band-text: #e4ebf4;
+  --band-muted: #a9bdd6;
+  --band-accent: #7fb2e5;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0d1520;
+  --bg-surface: #131e2e;
+  --bg-subtle: #1a293d;
+  --border-hairline: #23364f;
+  --border-strong: #355175;
+  --text-primary: #e4ebf4;
+  --text-heading: #f7f9fc;
+  --text-muted: #94a7be;
+  --brand-primary: #7fb2e5;
+  --brand-on-primary: #0d1520;
+  --brand-link: #7fb2e5;
+  --accent-status: #3dd68c;
+  --accent-signal: #e5a04a;
+  --band-bg: #131e2e;
+  --band-text: #e4ebf4;
+  --band-muted: #94a7be;
+  --band-accent: #7fb2e5;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-hairline: var(--border-hairline);
+  --color-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-heading: var(--text-heading);
+  --color-muted: var(--text-muted);
+  --color-brand: var(--brand-primary);
+  --color-on-brand: var(--brand-on-primary);
+  --color-link: var(--brand-link);
+  --color-status: var(--accent-status);
+  --color-signal: var(--accent-signal);
+  --color-band: var(--band-bg);
+  --color-band-ink: var(--band-text);
+  --color-band-muted: var(--band-muted);
+  --color-band-accent: var(--band-accent);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand-link) 25%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-link);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* Navy footer: the link blue is too close to the background for a focus ring. */
+footer :focus-visible {
+  outline-color: var(--band-accent);
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.t-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-link);
+}
+
+.arrow-ne {
+  display: inline-block;
+  transition: transform 150ms ease-out;
+}
+a:hover .arrow-ne,
+a:focus-visible .arrow-ne {
+  transform: translate(2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

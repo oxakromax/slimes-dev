@@ -1,3 +1,6 @@
+> **Update, 2026-12-22.** The page is now "one day on one desk": see "The desk" in the README. From the direction below, the
+> palette, the type and the tone still hold; the schematic, the ledger and the card layouts do not.
+
 ### 1. Concept: **Blueprint Monograph**
 
 Treat `slimes.dev` like a Swiss engineering specification crossed with an architectural drawing: crisp daylight surfaces, hairline structural rules, and disciplined typography that signal senior judgment to CTOs within three seconds. Rather than decorative flourishes, a single routing motif borrowed from your NH monogram ties every section into one coherent system diagram. A grounded portrait near the Andes anchors that precision in a real, dependable technical partner.

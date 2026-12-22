@@ -1,0 +1,16 @@
+---
+import type { Dictionary } from "@/copy/types";
+import Chapter from "./Chapter.astro";
+interface Props { t: Dictionary }
+const { t } = Astro.props, s = t.principles, label = `${s.index} / ${t.nav.principles}`;
+const acts = ["r1", "r2", "r3", "r4"] as const;
+---
+{s.items.map((item, i) => (
+  <Chapter act={acts[i]} id={i ? undefined : "principles"} label={label} lead={i ? undefined : s.lead} side={i % 2 ? "left" : "right"} note={t.desk.notes[acts[i]]}>
+    <h3>{item.title}</h3>
+    <p>{item.body}</p>
+    {acts[i] === "r3" ? (
+      <ul class="lines">{s.results.map((r) => <li><b class="tabular-nums text-heading">{r.value}</b> {r.text} <span class="font-mono sheet-small">({r.source})</span></li>)}</ul>
+    ) : null}
+  </Chapter>
+))}

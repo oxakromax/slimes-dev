@@ -1,0 +1,24 @@
+---
+import type { Dictionary, NotedAct } from "@/copy/types";
+import Chapter from "./Chapter.astro";
+import ExternalLink from "./ExternalLink.astro";
+interface Props { t: Dictionary }
+const { t } = Astro.props, s = t.experience, label = `${s.index} / ${t.nav.experience}`;
+// The drawings pile up from the oldest to the newest.
+const jobs = [...s.timeline].reverse();
+---
+{jobs.map((e, i) => (
+  <Chapter act={`e${i + 1}`} id={i ? undefined : "experience"} label={`${label} · rev 0${i + 1}`} lead={i ? undefined : s.lead} short note={t.desk.notes[`e${i + 1}` as NotedAct]}>
+    <p class="font-mono sheet-small">{e.period}</p>
+    <h3 class="tight">{e.href ? <ExternalLink href={e.href}>{e.org}</ExternalLink> : e.org}</h3>
+    <p class="role">{e.role}</p>
+    <p>{e.body}</p>
+  </Chapter>
+))}
+<Chapter act="me" label={label} side="right">
+  <img class="portrait flat-only" src="/img/nicolas-640.webp" srcset="/img/nicolas-640.webp 640w, /img/nicolas.webp 960w" sizes="(min-width: 640px) 320px, 90vw" width="640" height="800" loading="lazy" decoding="async" alt={s.photoAlt} />
+  <h3>{s.stackTitle}</h3>
+  <dl class="stack">{s.stack.map((r) => <div><dt>{r.group}</dt><dd>{r.items}</dd></div>)}</dl>
+  <p>{s.education}</p>
+  <p class="sheet-note desk-only">{s.photoCaption}</p>
+</Chapter>

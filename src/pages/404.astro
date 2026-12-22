@@ -1,0 +1,15 @@
+---
+import Root from "@/layouts/Root.astro";
+import Logo from "@/components/Logo.astro";
+---
+<Root lang="en" title="404 — slimes.dev" noindex>
+  <main class="mx-auto flex min-h-screen max-w-xl flex-col items-start justify-center gap-6 px-6">
+    <Logo class="h-10 w-10" />
+    <h1 class="text-3xl font-semibold tracking-tight text-heading">404</h1>
+    <ul class="space-y-2 text-muted">
+      <li>There is nothing at this address. <a class="text-link underline underline-offset-4" href="/">Go to the home page</a></li>
+      <li lang="es">No hay nada en esta dirección. <a class="text-link underline underline-offset-4" href="/es">Ir al inicio</a></li>
+      <li lang="pt-BR">Não há nada neste endereço. <a class="text-link underline underline-offset-4" href="/pt">Ir para o início</a></li>
+    </ul>
+  </main>
+</Root>

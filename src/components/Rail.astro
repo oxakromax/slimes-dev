@@ -1,0 +1,10 @@
+---
+import type { Dictionary } from "@/copy/types";
+interface Props { t: Dictionary }
+const { t } = Astro.props;
+/** [first letter of the chapters it stands for, anchor, label] */
+const stops = [["h", "top", t.desk.start], ["s", "services", t.nav.services], ["p", "projects", t.nav.projects], ["r", "principles", t.nav.principles], ["e", "experience", t.nav.experience], ["c", "contact", t.nav.contact]];
+---
+<nav class="rail desk-only font-mono" aria-label={t.desk.rail}>
+  {stops.map(([group, anchor, label]) => <a href={`#${anchor}`} data-group={group}><span>{label}</span></a>)}
+</nav>

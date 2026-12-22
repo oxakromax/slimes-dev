@@ -1,0 +1,22 @@
+---
+import { links } from "@/copy/projects";
+import type { Dictionary } from "@/copy/types";
+import Chapter from "./Chapter.astro";
+import Copy from "./Copy.astro";
+import ExternalLink from "./ExternalLink.astro";
+interface Props { t: Dictionary }
+const { t } = Astro.props, c = t.contact;
+---
+<Chapter act="c" id="contact" label={`${c.index} / ${t.nav.contact}`}>
+  <h3 class="big">{c.title}</h3>
+  <p>{c.lead}</p>
+  <div class="mail">
+    <a href={`mailto:${links.email}`}>{links.email}</a>
+    <Copy value={links.email} name={t.ui.copyEmail} label={t.ui.copy} done={t.ui.copied} />
+  </div>
+  <p class="links">
+    <ExternalLink href={links.linkedin} label={`LinkedIn: ${c.links.linkedin}`}>LinkedIn</ExternalLink>
+    <ExternalLink href={links.github} label={`GitHub: ${c.links.github}`}>GitHub</ExternalLink>
+  </p>
+  <p class="sheet-small">{c.overlap}</p>
+</Chapter>

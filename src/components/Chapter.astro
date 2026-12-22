@@ -1,0 +1,23 @@
+---
+/** One stop on the desk: a sheet of text next to (on a phone, under) the picture that `act` names in src/desk/scene.ts. */
+interface Props {
+  act: string;
+  /** Set on the first chapter of a section: it carries the anchor, the heading and the introduction. */
+  id?: string;
+  label: string;
+  lead?: string;
+  side?: "left" | "right";
+  /** What the picture shows. Only makes sense next to it. */
+  note?: string;
+  short?: boolean;
+}
+const { act, id, label, lead, side = "left", note, short } = Astro.props;
+---
+<section id={id} data-act={act} class:list={["act", side === "right" && "act-right", short && "act-short"]} aria-labelledby={id && `${id}-title`}>
+  <div class="sheet">
+    {id ? <h2 id={`${id}-title`} class="t-eyebrow">{label}</h2> : <p class="t-eyebrow" aria-hidden="true">{label}</p>}
+    {lead ? <p class="sheet-lead">{lead}</p> : null}
+    <slot />
+    {note ? <p class="sheet-note desk-only">{note}</p> : null}
+  </div>
+</section>

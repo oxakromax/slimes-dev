@@ -1,0 +1,54 @@
+---
+import "@/styles/globals.css";
+import interUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import { SITE_URL, htmlLang, localePath, locales, ogLocale, type Locale } from "@/lib/i18n";
+
+interface Props { lang: Locale; title: string; description?: string; noindex?: boolean; /** The page is laid out around the 3D desk, when the browser can draw it. */ desk?: boolean }
+const { lang, title, description, noindex, desk = false } = Astro.props;
+const url = `${SITE_URL}${localePath(lang)}`;
+---
+<!doctype html>
+<html lang={htmlLang[lang]} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="theme-color" content="#f7f9fc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1520" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <meta name="description" content={description} />
+        <meta name="author" content="Nicolás Hidalgo Soto" />
+        <link rel="canonical" href={url} />
+        {locales.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={`${SITE_URL}${localePath(l)}`} />)}
+        <link rel="alternate" hreflang="x-default" href={`${SITE_URL}/`} />
+        <meta property="og:type" content="profile" />
+        <meta property="og:url" content={url} />
+        <meta property="og:site_name" content="slimes.dev" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:locale" content={ogLocale[lang]} />
+        <meta property="og:image" content={`${SITE_URL}/og.jpg`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={title} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+    {/* Before the first paint: the theme (saved choice, else the system's) and whether the page is laid out around the 3D desk.
+        Without JavaScript or WebGL 2, or with data saving on, the same content is a plain page. */}
+    <script is:inline define:vars={{ desk }}>
+      (function () {
+        var d = document.documentElement, s;
+        try { s = localStorage.getItem("theme"); } catch (e) {}
+        d.dataset.theme = s === "dark" || s === "light" ? s : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        var c = navigator.connection;
+        if (desk && window.WebGL2RenderingContext && !(c && c.saveData) && !/[?&]3d=off/.test(location.search)) d.dataset.desk = "";
+      })();
+    </script>
+  </head>
+  <body><slot /></body>
+</html>
