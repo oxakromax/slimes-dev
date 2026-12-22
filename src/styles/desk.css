@@ -152,10 +152,11 @@ html:not([data-desk]) .hero { display: flex; flex-direction: column-reverse; }
   --grid: color-mix(in srgb, var(--border-hairline) 45%, transparent);
   opacity: 0;
   visibility: hidden;
+  pointer-events: none; /* not even while it fades */
   transition: opacity 0.5s, visibility 0s 0.5s;
 }
-[data-loading] .loader { opacity: 1; visibility: visible; animation: loader-out 0.5s 15s forwards; }
-@keyframes loader-out { to { opacity: 0; visibility: hidden; } }
+[data-loading] .loader { opacity: 1; visibility: visible; pointer-events: auto; animation: loader-out 0.5s 15s forwards; }
+@keyframes loader-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 .loader svg { display: block; width: 112px; margin: 0 auto; }
 .loader path { fill: none; stroke-width: 5; }
 .loader .track { stroke: var(--border-strong); }
@@ -168,13 +169,15 @@ html:not([data-desk]) .hero { display: flex; flex-direction: column-reverse; }
 .loader i { width: 7px; height: 7px; margin-right: 10px; border-radius: 50%; background: #f07a14; animation: loader-led 0.9s ease-in-out infinite alternate; }
 @keyframes loader-led { to { opacity: 0.25; } }
 /* The way past only shows up when the wait gets long. Its place is kept, so nothing moves. */
-.loader .btn { margin-top: 22px; opacity: 0; visibility: hidden; animation: loader-enter 0.4s 3s forwards; }
-@keyframes loader-enter { to { opacity: 1; visibility: visible; } }
+.loader .btn { margin-top: 22px; opacity: 0; visibility: hidden; }
+[data-loading] .loader .btn { animation: loader-enter 0.4s 3s forwards; }
+/* "inherit", not "visible": a visible button inside a hidden screen would still take the clicks of the page. */
+@keyframes loader-enter { to { opacity: 1; visibility: inherit; } }
 [data-loading] #desk canvas { transition: none; }
 /* globals.css takes the delays away, and here they are waits, not decoration. */
 @media (prefers-reduced-motion: reduce) {
   .loader i { animation: none !important; }
-  .loader .btn { animation-delay: 3s !important; }
+  [data-loading] .loader .btn { animation-delay: 3s !important; }
   [data-loading] .loader { animation-delay: 15s !important; }
 }
 
