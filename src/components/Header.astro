@@ -8,7 +8,7 @@ const { lang, t } = Astro.props;
 const sections = ["services", "projects", "principles", "experience"] as const;
 const box = "grid h-8 w-8 place-items-center rounded-md border border-hairline bg-surface transition-colors hover:border-strong hover:text-heading";
 ---
-<header class="sticky top-0 z-40 border-b border-hairline bg-canvas">
+<header data-swap class="sticky top-0 z-40 border-b border-hairline bg-canvas">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6 max-[359px]:gap-2 max-[359px]:px-4">
     <a href={localePath(lang)} class="flex items-center gap-2.5" aria-label="slimes.dev — Nicolás Hidalgo">
       <Logo class="h-7 w-7" />

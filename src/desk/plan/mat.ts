@@ -33,7 +33,8 @@ function hook(m: MeshStandardMaterial, name: string, live: Live, extra: Record<s
 
 /** Cyanotype paper: a blue wash with brush marks over visible fibre, folded once and opened again. */
 export function sheetMaterial(t: BoardTheme, live: Live, ink: { map: Texture; scale: number }) {
-  return hook(new MeshStandardMaterial({ color: "#ffffff", roughness: 0.86 }), "sheet", live, { uInk: { value: ink.map }, uSheet: { value: new Color(t.sheet) }, uLine: { value: new Color(t.line) } }, {
+  const uSheet = { value: new Color(t.sheet) }, uLine = { value: new Color(t.line) };
+  const material = hook(new MeshStandardMaterial({ color: "#ffffff", roughness: 0.86 }), "sheet", live, { uInk: { value: ink.map }, uSheet, uLine }, {
     vary: "attribute float aSide; varying float vSide;", copy: "vSide = aSide;",
     head: `uniform sampler2D uInk; uniform vec3 uSheet, uLine;
 /** An antialiased grid line that keeps its weight when it gets thinner than a pixel. */
@@ -59,6 +60,7 @@ diffuseColor.rgb = lit;`,
     normal: `if (vSide < .5) { vec2 q = vec2(p.x - 6. * floor(p.x / 6. + .5), p.y); vec2 b = sign(q) * exp(-abs(q) / .42) * vec2(abs(p.x) < 9. ? .1 : 0., .08); normal = tilt(normal, vec3(b.x, 0., b.y) + vec3(cloud.g - .5, 0., mid.g - .5) * .05); normal = bump(normal, vViewPosition, fib.r * .0012 + fib.b * .001); }`,
     glow: "{ float hot = pow(smoothstep(1.5, 0., uFront - vR.x), 2.) * smoothstep(.35, 0., vR.x - uFront); totalEmissiveRadiance += vec3(1., .42, .1) * near.b * hot * .5; }",
   });
+  return { material, uSheet, uLine };
 }
 
 /** Foam board: matt paper faces, a warm core at every cut edge, steel at the doors. */
@@ -120,8 +122,10 @@ void main() { if (vGlow > .5) { vec2 q = vec2(vP.x / .29, (vP.z + .08) / .5); fl
 
 /** The veil of a room without power: thin dark air that is as thick as the way the eye goes through it, so it has no visible faces. */
 export const veilGeometry = (w: number, h: number, d: number): BufferGeometry => new BoxGeometry(w, h, d);
+/** How dark that air is, next to the paper. */
+export const VEIL = 0.55;
 export function veilMaterial(color: string, half: [number, number, number]) {
-  return new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uColor: { value: new Color(color).multiplyScalar(0.55) }, uAlpha: { value: 0 }, uHalf: { value: new Vector4(...half, 0) } },
+  return new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uColor: { value: new Color(color).multiplyScalar(VEIL) }, uAlpha: { value: 0 }, uHalf: { value: new Vector4(...half, 0) } },
     vertexShader: "varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
     fragmentShader: `uniform vec3 uColor; uniform float uAlpha; uniform vec4 uHalf; varying vec3 vP; uniform mat4 modelMatrix;
 void main() { vec3 o = cameraPosition - modelMatrix[3].xyz, d = normalize(vP - o), a = (-uHalf.xyz - vP) / d, b = (uHalf.xyz - vP) / d, m = max(a, b); float l = max(0., min(m.x, min(m.y, m.z)));

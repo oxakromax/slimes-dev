@@ -1,4 +1,6 @@
+# Every search engine and AI assistant is welcome to read, index and quote this site.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 Sitemap: https://slimes.dev/sitemap.xml

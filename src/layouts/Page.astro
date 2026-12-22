@@ -10,37 +10,22 @@ import Projects from "@/components/Projects.astro";
 import Rail from "@/components/Rail.astro";
 import Services from "@/components/Services.astro";
 import { getDictionary } from "@/copy";
-import { links } from "@/copy/projects";
-import { SITE_URL, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
+import { graph } from "@/lib/seo";
 import Root from "./Root.astro";
 
 interface Props { lang: Locale }
 const { lang } = Astro.props, t = getDictionary(lang);
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Nicolás Hidalgo Soto",
-  alternateName: "slimes-dev",
-  url: SITE_URL,
-  image: `${SITE_URL}/img/nicolas.webp`,
-  jobTitle: { en: "Software Architect", es: "Arquitecto de software", pt: "Arquiteto de software" }[lang],
-  email: `mailto:${links.email}`,
-  address: { "@type": "PostalAddress", addressLocality: "Santiago", addressCountry: "CL" },
-  alumniOf: { "@type": "CollegeOrUniversity", name: "Universidad Finis Terrae" },
-  sameAs: [links.github, links.linkedin],
-  knowsAbout: ["Software architecture", "Next.js", "React", "GraphQL", "PostgreSQL", "Rust", "Go", "Model Context Protocol", "RPA"],
-};
 ---
 <Root lang={lang} title={t.meta.title} description={t.meta.description} desk>
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-on-brand">{t.ui.skip}</a>
+  <a data-swap href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-on-brand">{t.ui.skip}</a>
   <Loader {t} />
   <Header {lang} {t} />
   {/* The desk: one fixed picture behind the whole page. The scripts put the canvas in it. */}
   <div id="desk" class="desk-only" data-locale={lang} aria-hidden="true"></div>
   <div class="veil desk-only" aria-hidden="true"></div>
   <Rail {t} />
-  <main id="main">
+  <main id="main" data-swap>
     <Hero {t} />
     <Services {t} />
     <Projects {t} {lang} />
@@ -49,6 +34,6 @@ const jsonLd = {
     <Contact {t} />
   </main>
   <Footer {t} />
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
+  <script data-swap type="application/ld+json" is:inline set:html={JSON.stringify(graph(lang)).replace(/</g, "\\u003c")} />
   <script>import "@/client/page";</script>
 </Root>

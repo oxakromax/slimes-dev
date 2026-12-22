@@ -2,9 +2,9 @@ import type { Dictionary } from "./types";
 
 export const pt: Dictionary = {
   meta: {
-    title: "Nicolás Hidalgo — Arquiteto de software e engenheiro full-stack sênior",
+    title: "Nicolás Hidalgo — Arquiteto de software independente no Chile",
     description:
-      "Arquiteto de software independente em Santiago, Chile. Projeto e construo plataformas web corporativas, ferramentas MCP e de IA para desenvolvedores e software de sistemas seguro.",
+      "Arquiteto de software freelancer e engenheiro full-stack sênior em Santiago, Chile. Plataformas web, IA e MCP, automação RPA. Disponível para consultoria.",
   },
   nav: {
     services: "O que eu faço",
@@ -33,7 +33,7 @@ export const pt: Dictionary = {
   },
   hero: {
     status: "Disponível para consultoria · Santiago, Chile (CLT)",
-    tagline: "Arquitetura de software · Engenharia",
+    tagline: "Arquiteto de software freelancer · Engenheiro full-stack",
     title: "Arquitetura de software e sistemas que se mantêm firmes em produção.",
     lead: "Sou Nicolás Hidalgo, arquiteto de software independente. Ajudo times a projetar plataformas web sólidas, dar aos agentes de IA acesso seguro a sistemas reais e construir as ferramentas de baixo nível que sustentam a operação.",
     ctaPrimary: "Vamos conversar",

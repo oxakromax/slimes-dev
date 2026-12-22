@@ -1,6 +1,6 @@
 import { Color, Float32BufferAttribute, Group, Matrix4, MeshStandardMaterial, Vector3 } from "three";
 import url from "./monitor.glb?url";
-import { drawing, load, type Make } from "./kit";
+import { drawing, load, renew, type Make } from "./kit";
 import type { Words } from "../words";
 
 // Same numbers as build.py: the frame of the leaning face and its layout.
@@ -74,7 +74,7 @@ if (metalnessFactor > 0.5) {
   m.customProgramCacheKey = () => "monitor-turned";
 }
 
-const make: Make = async (theme, words) => {
+const make: Make = async (words) => {
   const { root, part } = await load(url), panel = part("panel"), screen = part("pantalla"), lamps = part("lamparas");
   const face = new Group(); face.position.set(PIVOT[0], PIVOT[1], PIVOT[2]); face.rotation.x = -TILT; const mid = new Group(); mid.position.z = -PZ; face.add(mid); root.add(face); root.updateMatrixWorld(true);
   const inv = mid.matrixWorld.clone().invert(), v = new Vector3();
@@ -99,7 +99,7 @@ const make: Make = async (theme, words) => {
   totalEmissiveRadiance = c * 0.92; }`); };
   screen.material = lcd; screen.castShadow = false;
 
-  const metal = plate(words.brightness); metal.flipY = false; const alu = new MeshStandardMaterial({ map: metal, metalness: 0.62, roughness: 0.4 }); if (theme === "dark") { const m = backlight(words.brightness); m.flipY = false; alu.emissiveMap = m; alu.emissive.set("#ffffff"); alu.emissiveIntensity = 0.5; }
+  const metal = plate(words.brightness), lit = backlight(words.brightness); metal.flipY = lit.flipY = false; const alu = new MeshStandardMaterial({ map: metal, metalness: 0.62, roughness: 0.4, emissiveMap: lit, emissive: "#ffffff", emissiveIntensity: 0 });
   alu.onBeforeCompile = (s) => { Object.assign(s.uniforms, u);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uGlow[4]; uniform float uPower[4];").replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor *= smoothstep(0.03, 0.2, diffuseColor.g);")
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
@@ -117,6 +117,8 @@ const make: Make = async (theme, words) => {
   let since = 0, fixed = false, fix = 0, pulse = 0;
   return {
     root, footprint: [6, 3.8], angle: 0.1, parts: { screen, lamps },
+    dusk(k) { alu.emissiveIntensity = 0.5 * k; },
+    say: (w) => [() => renew(map, dashboard(w.bots)), () => renew(metal, plate(w.brightness)), () => renew(lit, backlight(w.brightness))],
     update(dt, { hot, open }) {
       // Attended half a second after the reader points at it; it asks again some seconds after they leave.
       since = hot === fixed ? 0 : since + dt; if (since > (hot ? 0.5 : 4)) { fixed = hot; since = 0; }

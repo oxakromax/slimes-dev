@@ -6,7 +6,7 @@ interface Props { t: Dictionary }
 const { t } = Astro.props, dir = "src/desk/models/";
 const bytes = readdirSync(dir).filter((f) => f.endsWith(".glb")).reduce((n, f) => n + statSync(dir + f).size, 0);
 ---
-<div class="loader desk-only" data-loader data-bytes={bytes}>
+<div class="loader desk-only" data-nosnippet data-loader data-bytes={bytes}>
   <div role="progressbar" aria-label={t.desk.loading} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     {/* The monogram of Logo.astro; its frame is the track that gets soldered. */}
     <svg viewBox="0 0 100 100" aria-hidden="true">

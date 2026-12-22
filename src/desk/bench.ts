@@ -1,4 +1,4 @@
-import { Group, type Mesh, Vector3 } from "three";
+import { Group, type Mesh, type Texture, Vector3 } from "three";
 import { damp } from "./stage";
 import type { Make, Model } from "./models/kit";
 import envelopes from "./models/envelopes";
@@ -6,6 +6,7 @@ import headphones from "./models/headphones";
 import timer from "./models/timer";
 import map from "./models/map";
 import mouse from "./models/mouse";
+import type { Words } from "./words";
 import monitor from "./models/monitor";
 
 /** One object per project, in the order of the list on the page. */
@@ -34,6 +35,9 @@ export class Bench {
     });
     this.arrange(true);
   }
+
+  dusk(k: number) { for (const { model } of this.items) model.dusk?.(k); }
+  say(words: Words): (() => Texture)[] { return this.items.flatMap(({ model }) => model.say?.(words) ?? []); }
 
   /** Three by two on a wide screen, two by three on a phone. */
   arrange(wide: boolean) {

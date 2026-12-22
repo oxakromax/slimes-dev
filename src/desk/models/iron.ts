@@ -1,7 +1,7 @@
 import { Box3, CanvasTexture, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, NoColorSpace, Quaternion, RepeatWrapping, RingGeometry, Vector2, Vector3 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import url from "./iron.glb?url";
-import { drawing, load, type Make } from "./kit";
+import { drawing, load, renew, type Make } from "./kit";
 import type { Words } from "../words";
 
 const MONO = '"JetBrains Mono Variable", monospace';
@@ -58,7 +58,7 @@ const boxed = (m: Mesh, size: number) => {
   g.setAttribute("uv1", new Float32BufferAttribute(uv, 2)); m.geometry = g; return m;
 };
 
-const make: Make = async (_, words) => {
+const make: Make = async (words) => {
   const { part } = await load(url), shadow = (m: Mesh) => { m.castShadow = m.receiveShadow = true; return m; };
   const iron = new Group(), stand = new Group(), reel = new Group(); iron.name = "iron"; stand.name = "stand"; reel.name = "reel";
 
@@ -77,11 +77,11 @@ const make: Make = async (_, words) => {
 
   const base = boxed(part("base"), 0.9), coat = (base.material as MeshStandardMaterial).clone(); coat.normalMap = grain(); coat.normalScale = new Vector2(0.65, 0.65); base.material = coat;
   stand.add(part("stand"), base); stand.position.set(15.4, 0, -4.6); stand.rotation.y = 0.5;
-  const paper = shadow(new Mesh(new RingGeometry(0.515, 1.27, 60, 1).rotateX(-Math.PI / 2).translate(0, 1.2985, 0), new MeshStandardMaterial({ map: label(words.solder), roughness: 0.86 }))); paper.castShadow = false;
+  const reelLabel = label(words.solder), paper = shadow(new Mesh(new RingGeometry(0.515, 1.27, 60, 1).rotateX(-Math.PI / 2).translate(0, 1.2985, 0), new MeshStandardMaterial({ map: reelLabel, roughness: 0.86 }))); paper.castShadow = false;
   reel.add(part("reel"), paper); reel.position.set(9.6, 0, -10.9);
 
   const root = new Group(), world = new Group(); world.add(iron, stand, reel); root.add(world);
   const c = new Box3().setFromObject(world).getCenter(new Vector3()); world.position.set(-c.x, 0, -c.z);
-  return { root, footprint: [0.01, 0.01], angle: 0, parts: { iron, glow, stand, reel } };
+  return { root, footprint: [0.01, 0.01], angle: 0, parts: { iron, glow, stand, reel }, say: (w) => [() => renew(reelLabel, label(w.solder))] };
 };
 export default make;

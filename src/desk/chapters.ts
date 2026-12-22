@@ -5,12 +5,17 @@ export class Chapters {
   /** Height of the picture. Unlike innerHeight, it stays the same when a phone hides its address bar. */
   height = 1;
 
-  constructor(readonly els: HTMLElement[]) {
+  constructor(public els: HTMLElement[]) {
     this.ids = els.map((e) => e.dataset.act!);
   }
   measure(height: number) {
     this.height = height;
     this.centres = this.els.map((e) => { const r = e.getBoundingClientRect(); return r.top + scrollY + r.height / 2; });
+  }
+  /** Where the page has to be scrolled for `at()` to give this. */
+  scrollFor(at: number) {
+    const { centres: c } = this, i = Math.min(c.length - 2, Math.floor(at));
+    return c[i] + (c[i + 1] - c[i]) * (at - i) - this.height / 2;
   }
   at() {
     const { centres: c } = this, y = scrollY + this.height / 2;

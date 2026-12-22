@@ -23,7 +23,7 @@ const { hero: h, desk: d } = Astro.props.t;
     </div>
     <ul class="hero-proof">{h.proof.map((p) => <li>{p}</li>)}</ul>
   </div>
-  <div class="controls desk-only">
+  <div class="controls desk-only" data-nosnippet>
     <p data-hint data-other={d.rooms.other} data-none={d.rooms.none} aria-live="polite">{d.rooms.hint}</p>
     {/* The rooms of the drawing, for keyboards and screen readers: they show up when they get the focus. */}
     <div class="rooms" role="group" aria-label={d.rooms.label}>

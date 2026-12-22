@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry, Color, Group, Matrix4, Mesh, MeshStand
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import url from "./tray.glb?url";
 import { drawing, load, type Make, type Model } from "./kit";
+import { night } from "../night";
 
 export interface Tray extends Model { leds: MeshStandardMaterial[]; hubLed: MeshStandardMaterial; /** Contact shade of the hub, which stands apart from the tray. */ hubFootprint: { size: [number, number]; at: [number, number]; angle: number } }
 // Same numbers as build.py.
@@ -72,7 +73,7 @@ const placed = (o: Mesh, m = new Matrix4()) => {
 };
 const at = (x: number, z: number, turn = 0) => new Matrix4().makeRotationY(turn).setPosition(x, 0, z);
 
-const make: Make = async (theme) => {
+const make: Make = async () => {
   const { root, part } = await load(url), body = part("chip"), lens = part("chipLuz"), panel = part("dibujo"), lamp = part("hubLuz"); root.updateMatrixWorld(true);
   const tray = part("bandeja"), walls = [part("pared0"), part("pared1"), part("pared1"), part("pared3")], pad = part("espuma"), leg = part("pata"), cells = NAMES.map((_, i) => [X0 + (i % 4) * PX, Z0 + Math.floor(i / 4) * PZ] as const);
   const whole = new Mesh(mergeGeometries([placed(tray), ...cells.flatMap(([x, z], i) => [placed(walls[i % 4], at(x, z)), placed(pad, at(x, z, ((i * 5) % 2) * Math.PI))])]), tray.material); whole.castShadow = whole.receiveShadow = true;
@@ -80,11 +81,11 @@ const make: Make = async (theme) => {
   for (const o of [tray, ...walls, pad, leg, body, lens]) o.removeFromParent(); root.add(whole);
   if (!ShaderChunk.normal_fragment_maps.includes(LINE)) console.error("tray: three changed normal_fragment_maps, the grain is gone");
   const noise = { value: grain() }, text = marks(), base = body.material as MeshStandardMaterial; text.colorSpace = NoColorSpace; text.flipY = false;
-  const plastic = whole.material as MeshStandardMaterial; plastic.onBeforeCompile = (s) => { s.uniforms.uGrain = noise; s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uGrain;").replace("#include <normal_fragment_maps>", grained(50, 0.26))
+  const plastic = whole.material as MeshStandardMaterial; plastic.onBeforeCompile = (s) => { s.uniforms.uGrain = noise; s.uniforms.uNight = night; s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uGrain; uniform float uNight;").replace("#include <normal_fragment_maps>", grained(50, 0.26))
     // By lamp light the navy plastic would sink to black in the wells and turn brown on top: it gets its own blue back.
-    .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\n float navy = smoothstep(0.4, 0.62, 1.0 - diffuseColor.r / max(diffuseColor.b, 1e-4)) * (1.0 - metalnessFactor); vec3 dye = diffuseColor.rgb; diffuseColor.rgb *= 1.0 + navy * ${theme === "dark" ? "0.9" : "0.0"};`)
-    .replace("#include <aomap_fragment>", held("0.9", theme === "dark" ? "reflectedLight.directSpecular *= mix(vec3(1.0), vec3(0.3, 0.42, 0.62), navy); reflectedLight.indirectDiffuse += dye * navy * 0.14;" : "")); };
-  plastic.customProgramCacheKey = () => `tray-${theme}`;
+    .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\n float navy = smoothstep(0.4, 0.62, 1.0 - diffuseColor.r / max(diffuseColor.b, 1e-4)) * (1.0 - metalnessFactor); vec3 dye = diffuseColor.rgb; diffuseColor.rgb *= 1.0 + navy * 0.9 * uNight;`)
+    .replace("#include <aomap_fragment>", held("0.9", "reflectedLight.directSpecular *= mix(vec3(1.0), vec3(0.3, 0.42, 0.62), navy * uNight); reflectedLight.indirectDiffuse += dye * navy * 0.14 * uNight;")); };
+  plastic.customProgramCacheKey = () => "tray";
   /** One body and one lens, with a window of the marking and the light it throws on its own epoxy. */
   const chip = (cell: number, led: MeshStandardMaterial) => {
     const g = new Group(), m = base.clone(), b = new Mesh(qfp, m), l = new Mesh(lens.geometry, led); l.applyMatrix4(lens.matrixWorld); b.castShadow = b.receiveShadow = l.receiveShadow = true; g.add(b, l);

@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color, FrontSide, Group, Matrix4, Mesh, MeshStandardMaterial, NoColorSpace, Quaternion, Vector3, type CanvasTexture } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import url from "./parts.glb?url";
-import type { Theme } from "../stage";
+import { fade, mix, night } from "../night";
 import { drawing, load } from "./kit";
 
 // The GLB holds a kit (one lead, one drum, one capacitor...). Here it is repeated into nine components: one mesh and one draw call each, one shared material.
@@ -27,10 +27,12 @@ const LABELS: [number, Draw][] = [
 ];
 const engraving = () => { const t = drawing(CELL * COLS, CELL * ROWS, (g) => { g.fillStyle = "#000"; g.fillRect(0, 0, CELL * COLS, CELL * ROWS); LABELS.forEach(([s, d], i) => cell(g, i, s, d)); }); t.colorSpace = NoColorSpace; return t; };
 
+const LID_DAY = "#4a8bc2", LID = (() => { const a = new Color(LID_DAY), b = new Color("#34719f"); return `vec3(${[b.r / a.r, b.g / a.g, b.b / a.b].map((n) => n.toFixed(4)).join()})`; })();
+
 /* ---------- material: the baked atlas + what must stay sharp from close ---------- */
-function finish(m: MeshStandardMaterial, marks: CanvasTexture, theme: Theme) {
+function finish(m: MeshStandardMaterial, marks: CanvasTexture) {
   m.vertexColors = true; m.side = FrontSide; m.onBeforeCompile = (s) => {
-    s.uniforms.uMarks = { value: marks }; s.uniforms.uNight = { value: theme === "dark" ? 1 : 0 };
+    s.uniforms.uMarks = { value: marks }; s.uniforms.uNight = night;
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aMark; varying vec3 vMark, vAt; varying mat3 vTo;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvMark = aMark; vAt = position; vTo = normalMatrix;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
 uniform sampler2D uMarks; uniform float uNight; varying vec3 vMark, vAt; varying mat3 vTo;
@@ -40,6 +42,8 @@ float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); v
 `).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 {
   float px = length(fwidth(vAt)); vec3 mk = texture2D(uMarks, vMark.xy).rgb;
+  // At night the solder of the leads is duller and the blue of the lids deeper.
+  diffuseColor.rgb *= mix(vec3(1.), mix(vec3(1.), vec3(.72), step(-.4, vMark.z) * step(vMark.z, -.1)) * mix(vec3(1.), ${LID}, step(.5, vMark.z) * step(.001, vMark.x)), uNight);
   if (metalnessFactor < .24) { // moulded epoxy: fine matte grain, in two sizes
     float f = 74., k = smoothstep(.8, .25, px * f), k2 = smoothstep(.8, .25, px * 190.); vec3 q = vAt * f, q2 = vAt * 190., g = vec3(n3(q), n3(q + 19.7), n3(q + 47.1)) * .6 + vec3(n3(q2), n3(q2 + 11.3), n3(q2 + 31.9)) * .9 * k2;
     normal = normalize(normal + vTo * g * .42 * k * (1. - mk.r)); diffuseColor.rgb *= 1. + g.x * .5 * k;
@@ -62,16 +66,16 @@ float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); v
     diffuseColor.rgb = mix(diffuseColor.rgb, c, smoothstep(0., .55, a)); roughnessFactor = mix(roughnessFactor, mk.b > .5 ? .35 : .82, a); metalnessFactor *= 1. - smoothstep(.4, 1., a);
   }
 }`).replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
-if (uNight > .5) { // the lamp's reflection has a ceiling: metal keeps its shape, the blue lids keep their colour and their names
+if (uNight > 0.) { // the lamp's reflection has a ceiling: metal keeps its shape, the blue lids keep their colour and their names
   float lid = step(.5, vMark.z) * step(.001, vMark.x), top = lid * smoothstep(.6, .95, (normalize(vNormal) * vTo).y); vec3 sp = reflectedLight.directSpecular;
-  reflectedLight.directSpecular = sp * mix(1., .22, top) / (1. + max(sp.r, max(sp.g, sp.b)) * mix(mix(.55, 1.6, 1. - step(.5, abs(vMark.z))), 1.5, top)); reflectedLight.indirectSpecular *= mix(1., .55, top);
+  reflectedLight.directSpecular = mix(sp, sp * mix(1., .22, top) / (1. + max(sp.r, max(sp.g, sp.b)) * mix(mix(.55, 1.6, 1. - step(.5, abs(vMark.z))), 1.5, top)), uNight); reflectedLight.indirectSpecular *= mix(1., .55, top * uNight);
 }`);
   };
   m.customProgramCacheKey = () => "componentes"; return m;
 }
 
 /* ---------- assembly ---------- */
-interface Put { p?: [number, number, number]; r?: number; s?: [number, number, number]; tint?: string; mark?: [cell: number, x?: number, z?: number]; lathe?: boolean; brushed?: boolean }
+interface Put { p?: [number, number, number]; r?: number; s?: [number, number, number]; tint?: string; mark?: [cell: number, x?: number, z?: number]; lathe?: boolean; brushed?: boolean; lead?: boolean }
 /** Plain float copy of a packed part: meshopt stores small integers plus a matrix. */
 function plain(m: Mesh) {
   const g = m.geometry as BufferGeometry, out = new BufferGeometry(), n = g.getAttribute("position").count; m.updateWorldMatrix(true, false);
@@ -79,23 +83,23 @@ function plain(m: Mesh) {
   out.setIndex(Array.from(g.index!.array)); out.applyMatrix4(m.matrixWorld); return out;
 }
 const Y = new Vector3(0, 1, 0);
-export async function makeParts(theme: Theme): Promise<Group[]> {
+export async function makeParts(): Promise<{ groups: Group[]; dusk(k: number): void }> {
   const [{ root }] = await Promise.all([load(url), document.fonts.load(`700 20px ${MONO}`), document.fonts.load(`500 20px ${MONO}`)]);
   const kit: Record<string, BufferGeometry> = {}; let atlas!: MeshStandardMaterial;
   root.updateMatrixWorld(true); root.traverse((o) => { if (o instanceof Mesh) { kit[o.name] = plain(o); atlas = o.material as MeshStandardMaterial; } });
-  const material = finish(atlas, engraving(), theme), dim = theme === "dark" ? "#dfe3ea" : "#ffffff"; material.roughness = theme === "dark" ? 1.3 : 1; // the lamp is a small, strong light: softer metal at night
+  const material = finish(atlas, engraving()), dim = fade("#ffffff", "#dfe3ea");
   let bits: BufferGeometry[] = [];
-  const put = (name: string, { p = [0, 0, 0], r = 0, s = [1, 1, 1], tint = "#ffffff", mark, lathe, brushed }: Put = {}) => {
-    const g = kit[name].clone().applyMatrix4(new Matrix4().compose(new Vector3(...p), new Quaternion().setFromAxisAngle(Y, r), new Vector3(...s))), at = g.getAttribute("position"), n = at.count, c = new Color(tint).multiply(new Color(dim)), col = new Float32Array(n * 3), mk = new Float32Array(n * 3);
+  const put = (name: string, { p = [0, 0, 0], r = 0, s = [1, 1, 1], tint = "#ffffff", mark, lathe, brushed, lead }: Put = {}) => {
+    const g = kit[name].clone().applyMatrix4(new Matrix4().compose(new Vector3(...p), new Quaternion().setFromAxisAngle(Y, r), new Vector3(...s))), at = g.getAttribute("position"), n = at.count, c = new Color(tint), col = new Float32Array(n * 3), mk = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
-      c.toArray(col, i * 3); mk[i * 3 + 2] = lathe ? (mark ? 1 : 1 + at.getY(i) - p[1]) : brushed ? -1 : 0;
+      c.toArray(col, i * 3); mk[i * 3 + 2] = lathe ? (mark ? 1 : 1 + at.getY(i) - p[1]) : brushed ? -1 : lead ? -0.25 : 0;
       if (mark) { const [k, x = 0, z = 0] = mark, size = LABELS[k][0], e = 0.499, u = Math.max(-e, Math.min(e, (at.getX(i) - x) / size)), v = Math.max(-e, Math.min(e, (at.getZ(i) - z) / size)); mk[i * 3] = ((k % COLS) + 0.5 + u) / COLS; mk[i * 3 + 1] = 1 - (Math.floor(k / COLS) + 0.5 + v) / ROWS; }
     }
     g.setAttribute("color", new BufferAttribute(col, 3)); g.setAttribute("aMark", new BufferAttribute(mk, 3)); bits.push(g);
   };
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   /** Leads on the four sides. Hand-soldered: no two joints are exactly alike. */
-  const leads = (w: number, n: number, reach: number, pitch = 0.2) => { for (let side = 0; side < 4; side++) for (let i = 0; i < n; i++) { const a = (side * Math.PI) / 2, t = (i - (n - 1) / 2) * pitch, v = (0.9 + rnd() * 0.1) * (theme === "dark" ? 0.72 : 1), q = new Vector3(t, 0, w / 2).applyAxisAngle(Y, a); put(rnd() < 0.5 ? "lead_a" : "lead_b", { p: [q.x, 0, q.z], r: a, s: [1, 1, reach * (0.985 + rnd() * 0.03)], tint: new Color(v, v, v * (0.985 + rnd() * 0.015)).getStyle() }); } };
+  const leads = (w: number, n: number, reach: number, pitch = 0.2) => { for (let side = 0; side < 4; side++) for (let i = 0; i < n; i++) { const a = (side * Math.PI) / 2, t = (i - (n - 1) / 2) * pitch, v = 0.9 + rnd() * 0.1, q = new Vector3(t, 0, w / 2).applyAxisAngle(Y, a); put(rnd() < 0.5 ? "lead_a" : "lead_b", { lead: true, p: [q.x, 0, q.z], r: a, s: [1, 1, reach * (0.985 + rnd() * 0.03)], tint: new Color(v, v, v * (0.985 + rnd() * 0.015)).getStyle() }); } };
   const done = (name: string) => { const o = new Mesh(mergeGeometries(bits)!, material), g = new Group(); bits = []; o.name = name; o.castShadow = o.receiveShadow = true; g.name = name; g.add(o); return g; };
   const qfp = (name: string, body: string, w: number, n: number, reach: number, mark: number | null) => { put(body, mark === null ? {} : { mark: [mark] }); leads(w, n, reach); return () => done(name); };
 
@@ -108,7 +112,7 @@ export async function makeParts(theme: Theme): Promise<Group[]> {
   for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.36; put("cap", { p: [x, 0, 0], tint: i < 3 ? "#4f8fc4" : "#2b333e", mark: [5] }); put("cap_ends", { p: [x, 0, 0] }); }
   out.push(done("QUEUE"));
   { const end = qfp("JOBS", "body_s", 1.1, 5, 0.78, 6); put("crystal", { p: [0.62, 0, -1.12], mark: [9, 0.62, -1.12], brushed: true }); out.push(end()); }
-  for (const k of [7, 8]) { put("db_base"); for (let i = 0; i < 3; i++) put("drum", { p: [0, 0.206 + i * 0.25, 0], r: i * 2.1, lathe: true, tint: i === 2 ? "#4f8fc4" : "#dfe5ec" }); put("lid", { p: [0, 0.93, 0], lathe: true, tint: theme === "dark" ? "#34719f" : "#4a8bc2", mark: [k] }); out.push(done(k === 7 ? "DB" : "DB·R")); }
-  return out;
+  for (const k of [7, 8]) { put("db_base"); for (let i = 0; i < 3; i++) put("drum", { p: [0, 0.206 + i * 0.25, 0], r: i * 2.1, lathe: true, tint: i === 2 ? "#4f8fc4" : "#dfe5ec" }); put("lid", { p: [0, 0.93, 0], lathe: true, tint: LID_DAY, mark: [k] }); out.push(done(k === 7 ? "DB" : "DB·R")); }
+  return { groups: out, dusk(k) { dim(material.color, k); material.roughness = mix(1, 1.3, k); } }; // the lamp is a small, strong light: softer metal at night
 }
 

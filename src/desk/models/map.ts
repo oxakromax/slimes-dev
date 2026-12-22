@@ -1,6 +1,6 @@
 import { Mesh, MeshDepthMaterial, MeshStandardMaterial, type Object3D } from "three";
 import url from "./map.glb?url";
-import { load, type Make } from "./kit";
+import { load, renew, type Make } from "./kit";
 import { BACK, back, front } from "./chart";
 
 /** Paper is thinner than a texel of the shadow map and the light grazes it: its shadow is cast from slightly further back, or it would speckle itself. */
@@ -9,7 +9,7 @@ function caster(slope: number) {
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("vHighPrecisionZW =", "gl_Position.z += 0.0009 * gl_Position.w;\n\tvHighPrecisionZW ="); }; return m;
 }
 
-const make: Make = async (_, words) => {
+const make: Make = async (words) => {
   const { root, part } = await load(url), done = new Set<MeshStandardMaterial>(), sheetCast = caster(4), pinCast = caster(0);
   root.traverse((o) => { if (!(o instanceof Mesh)) return; const m = o.material as MeshStandardMaterial; done.add(m); o.customDepthMaterial = m.name === "atlas" ? pinCast : sheetCast; });
   const named = (n: string) => [...done].filter((m) => m.name === n), paper = named("frente")[0], a = front(words.map), b = back(a.image as HTMLCanvasElement, words.map); a.flipY = b.flipY = false; paper.map = a; paper.needsUpdate = true;
@@ -24,6 +24,7 @@ const make: Make = async (_, words) => {
   const lift = (s: number) => { if (s <= 0 || s >= HOP + SETTLE) return 0; if (s < HOP) { const k = s / HOP, e = k < 0.42 ? 1 - (1 - k / 0.42) ** 3 : 1 - ((k - 0.42) / 0.58) ** 2.4; return 0.5 * e; } const k = (s - HOP) / SETTLE; return 0.045 * Math.sin(Math.PI * k) * (1 - k); };
   return {
     root, footprint: [7.8, 5.6], angle: 0.08, parts: Object.fromEntries(pins.map((p, i) => ["pin" + i, p])),
+    say: (w) => [() => renew(a, front(w.map)), () => renew(b, back(a.image as HTMLCanvasElement, w.map))],
     update(dt, { hot }) {
       if (hot && !was && t >= END) t = 0; was = hot; if (t >= END) return false;
       t = Math.min(END, t + dt); alive.forEach((i, n) => pins[i].position.copy(rest[i]).addScaledVector(up[i], lift(t - n * GAP))); return true;

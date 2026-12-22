@@ -1,6 +1,7 @@
-import { Group, Mesh, MeshStandardMaterial, type CanvasTexture } from "three";
+import { Group, Mesh, MeshStandardMaterial, NoColorSpace, type CanvasTexture } from "three";
 import url from "./envelopes.glb?url";
-import { drawing, load, swap, type Make } from "./kit";
+import { drawing, load, renew, swap, type Make } from "./kit";
+import { fade, mix, night } from "../night";
 import type { Words } from "../words";
 
 // build.py prints these: x, y, z of the centre of the rubber face and its turn in degrees, on the pad and on the letter.
@@ -20,22 +21,33 @@ const noise = (seed: number) => {
   return (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), a = e(x - i), b = e(y - j); return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b; };
 };
 
-/** Lamp light is warm and eats green, so at night the ink is purer and covers more. `cover` = opacity once it has dried. */
-const INK = { light: { tint: "#084a34", dense: 0.76, cover: 0.75 }, dark: { tint: "#004a2e", dense: 1.1, cover: 0.95 } };
+/** [day, night]: lamp light is warm and eats green, so at night the ink is purer and covers more. `COVER` = opacity once it has dried. */
+const TINT = ["#084a34", "#004a2e"] as const, DENSE = [0.76, 1.1] as const, COVER = [0.75, 0.95] as const;
 
-/** The rubber die prints more where the hand leaned (lower left), squeezes ink to the edges and skips the hollows of the paper. */
-function ink(g: CanvasRenderingContext2D, w: number, h: number, tint: string, body: number, [big, small]: Words["stamp"]) {
+/** The print of the stamp. `mask`: how much ink there is, by night in red and by day in green. `mark`: the same print in its colour, for the envelope below. */
+function ink([big, small]: Words["stamp"]) {
+  const mark = document.createElement("canvas"), w = (mark.width = 1024), h = (mark.height = 374);
+  const mask = drawing(w, h, (g) => {
+    const m = mark.getContext("2d", { willReadFrequently: true })!; press(m, w, h, big, small);
+    const a = m.getImageData(0, 0, w, h), d = a.data; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); const out = g.createImageData(w, h);
+    const [R, G, B] = [1, 3, 5].map((i) => parseInt(TINT[0].slice(i, i + 2), 16));
+    for (let i = 0; i < d.length; i += 4) { out.data[i] = d[i]; out.data[i + 1] = d[i + 1]; out.data[i + 3] = 255; const both = (d[i] + d[i + 1]) / 2; d[i] = R; d[i + 1] = G; d[i + 2] = B; d[i + 3] = both; }
+    g.putImageData(out, 0, 0); m.putImageData(a, 0, 0);
+  });
+  mask.colorSpace = NoColorSpace; return { mask, mark };
+}
+/** Leaves the amount of ink in the red (night) and green (day) channels. The rubber die prints more where the hand leaned (lower left), squeezes ink to the edges and skips the hollows of the paper. */
+function press(g: CanvasRenderingContext2D, w: number, h: number, big: string, small: string) {
   g.fillStyle = g.strokeStyle = "#000"; g.lineWidth = 15; g.beginPath(); g.roundRect(16, 16, w - 32, h - 32, 34); g.stroke(); g.lineWidth = 4; g.beginPath(); g.roundRect(36, 36, w - 72, h - 72, 18); g.stroke();
   g.textAlign = "center"; g.textBaseline = "alphabetic"; g.font = `800 172px "Inter Variable"`; const fit = (w - 130) / g.measureText(big).width; g.save(); g.translate(w / 2, h * 0.64); g.scale(fit, 1); g.fillText(big, 0, 0); g.restore();
   g.font = `700 37px ${MONO}`; g.letterSpacing = "4px"; g.fillText(small, w / 2 + 2, h * 0.83); g.letterSpacing = "0px";
-  const soft = document.createElement("canvas"); soft.width = w; soft.height = h; const q = soft.getContext("2d")!; q.filter = "blur(7px)"; q.drawImage(g.canvas, 0, 0);
+  const soft = document.createElement("canvas"); soft.width = w; soft.height = h; const q = soft.getContext("2d", { willReadFrequently: true })!; q.filter = "blur(7px)"; q.drawImage(g.canvas, 0, 0);
   const a = g.getImageData(0, 0, w, h), b = q.getImageData(0, 0, w, h).data, d = a.data, n = noise(3), m = noise(8), s = (x0: number, x1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0))); return t * t * (3 - 2 * t); };
-  const [R, G, B] = [1, 3, 5].map((i) => parseInt(tint.slice(i, i + 2), 16));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = (y * w + x) * 4, cover = d[i + 3] / 255; if (!cover) continue;
+    const i = (y * w + x) * 4, cover = d[i + 3] / 255; d[i] = d[i + 1] = 0; d[i + 3] = 255; if (!cover) continue;
     const press = 1 - 0.55 * s(0.45, 1.25, (x / w) * 0.75 + (1 - y / h) * 0.6), cloud = n(x / 95, y / 70) * 0.65 + n(x / 31 + 9, y / 31) * 0.35, grain = m(x / 3.1, y / 3.1) * 0.6 + m(x / 7.5 + 40, y / 6) * 0.4;
-    const keep = s(0.30, 0.50, press * 0.66 + cloud * 0.66 - grain * 0.46 - 0.09), edge = 1 - b[i + 3] / 255, dense = body + 0.3 * cloud * press + 0.55 * edge * press;
-    d[i] = R; d[i + 1] = G; d[i + 2] = B; d[i + 3] = 255 * cover * Math.min(1, dense) * (0.1 + 0.9 * keep);
+    const keep = s(0.30, 0.50, press * 0.66 + cloud * 0.66 - grain * 0.46 - 0.09), edge = 1 - b[i + 3] / 255, more = 0.3 * cloud * press + 0.55 * edge * press, full = 255 * cover * (0.1 + 0.9 * keep);
+    d[i] = full * Math.min(1, DENSE[1] + more); d[i + 1] = full * Math.min(1, DENSE[0] + more);
   }
   g.putImageData(a, 0, 0);
 }
@@ -60,14 +72,15 @@ const page = (mark: CanvasImageSource, letter: Words["letter"]) => drawing(1024,
 const ease = (a: number, b: number, t: number) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * k * (k * (k * 6 - 15) + 10); };
 const TIME = 1.4, HOVER = 1.75;
 
-const make: Make = async (theme, words) => {
-  const { tint, dense, cover } = INK[theme];
+const make: Make = async (words) => {
   const { root, part } = await load(url), body = part("cartas"), stamp = part("stamp"), print = part("print"), mark = part("mark");
-  const fresh = drawing(1024, 374, (g) => ink(g, 1024, 374, tint, dense, words.stamp)); const skin = (map: CanvasTexture, roughness: number, k: number) => { map.flipY = false; return new MeshStandardMaterial({ map, roughness, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k }); };
-  const wet = skin(fresh, theme === "dark" ? 1 : 0.7, 3); swap(print, skin(page(fresh.image as HTMLCanvasElement, words.letter), 0.8, 1)); swap(mark, wet); print.castShadow = mark.castShadow = false; print.renderOrder = 1; mark.renderOrder = 2;
+  let stamped = ink(words.stamp); const letter = page(stamped.mark, words.letter), skin = (map: CanvasTexture, roughness: number, k: number) => { map.flipY = false; return new MeshStandardMaterial({ map, roughness, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k }); };
+  const wet = skin(stamped.mask, 0.7, 3), tint = fade(...TINT); swap(print, skin(letter, 0.8, 1));
+  wet.onBeforeCompile = (s) => { s.uniforms.uNight = night; s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uNight;").replace("#include <map_fragment>", "{ vec2 much = texture2D(map, vMapUv).rg; diffuseColor.a *= mix(much.g, much.r, uNight); }"); }; wet.customProgramCacheKey = () => "stamp";
+  swap(mark, wet); print.castShadow = mark.castShadow = false; print.renderOrder = 1; mark.renderOrder = 2;
 
   const pivot = new Group(), turn = Math.PI / 180; pivot.name = "stamp-pivot"; pivot.position.set(REST[0], REST[1], REST[2]); pivot.rotation.y = REST[3] * turn; root.add(pivot); root.updateMatrixWorld(true); pivot.attach(stamp);
-  let t = TIME, was = false, dry = 0; wet.opacity = cover; // dry: 0 = old ink, 1 = just stamped
+  let t = TIME, was = false, dry = 0, cover: number = COVER[0]; wet.opacity = cover; // dry: 0 = old ink, 1 = just stamped
   const pose = () => {
     const go = ease(0.08, 0.52, t) - ease(0.84, 1.3, t), up = ease(0, 0.3, t) * (1 - ease(0.44, 0.62, t)), up2 = ease(0.72, 0.96, t) * (1 - ease(1.1, TIME, t));
     const down = t < 0.72 ? ease(0.3, 0.44, t) : 1 - ease(0.96, 1.1, t), floor = REST[1] + (MARK[1] - REST[1]) * down, dip = ease(0.6, 0.66, t) * (1 - ease(0.68, 0.76, t));
@@ -76,6 +89,8 @@ const make: Make = async (theme, words) => {
   };
   return {
     root, footprint: [7.2, 5.4], angle: 0, parts: { stamp: pivot, mark, letters: body as Mesh },
+    dusk(k) { tint(wet.color, k); wet.roughness = mix(0.7, 1, k); cover = mix(...COVER, k); wet.opacity = cover + (1 - cover) * dry; },
+    say: (w) => [() => { const next = ink(w.stamp); stamped = next; return renew(wet.map!, next.mask); }, () => renew(letter, page(stamped.mark, w.letter))],
     update(dt, { hot }) {
       if (hot && !was && t >= TIME) t = 0; was = hot;
       const moving = t < TIME; if (moving) { t = Math.min(TIME, t + dt); if (t > 0.62 && t < 1) dry = 1; pose(); } else if (!hot && dry > 0) dry = Math.max(0, dry - dt / 8);

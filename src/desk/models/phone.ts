@@ -1,8 +1,8 @@
 import { Color, Float32BufferAttribute, MeshStandardMaterial, Vector3, type Mesh } from "three";
 import url from "./phone.glb?url";
-import type { Theme } from "../stage";
+import { mix } from "../night";
 import type { Words } from "../words";
-import { drawing, load, type Make, type Model } from "./kit";
+import { drawing, load, renew, type Make, type Model } from "./kit";
 
 export interface Phone extends Model {
   /** Swaps the request for its approval. The change takes about a second of `update`; `now` skips it. */
@@ -63,7 +63,9 @@ const screen = (ok: boolean, t: Words["phone"]) => drawing(W, H, (g) => {
   box(W / 2 - 140, H - 38, 280, 10, 5, "#8a9bb0");
 });
 
-const make = async (theme: Theme, words: Words): Promise<Phone> => {
+const PANE = [new Color(0.0115, 0.0122, 0.0138), new Color(0.0075, 0.0058, 0.004)] as const;
+
+const make = async (words: Words): Promise<Phone> => {
   await Promise.all([document.fonts.load('650 20px "Inter Variable"'), document.fonts.load('700 20px "JetBrains Mono Variable"')]);
   const { root, part } = await load(url), glass = part("cristal") as Mesh, maps = [screen(false, words.phone), screen(true, words.phone)], far = drawing(512, 640, (g) => { g.fillStyle = "#000"; g.fillRect(0, 0, 512, 640); print(g, FAR, 20, "#fff", 256, 320); });
 
@@ -72,7 +74,7 @@ const make = async (theme: Theme, words: Words): Promise<Phone> => {
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(glass.matrixWorld); uv[2 * i] = v.x; uv[2 * i + 1] = -v.z; }
   glass.geometry.setAttribute("plane", new Float32BufferAttribute(uv, 2));
 
-  const u = { uAsk: { value: maps[0] }, uOk: { value: maps[1] }, uFar: { value: far }, uDone: { value: 0 }, uTime: { value: 0 }, uHot: { value: 0 }, uLit: { value: theme === "dark" ? 0.86 : 1 }, uPane: { value: theme === "dark" ? new Color(0.0075, 0.0058, 0.004) : new Color(0.0115, 0.0122, 0.0138) }, uOrange: { value: new Color(ORANGE) }, uGreen: { value: new Color(GREEN) } };
+  const u = { uAsk: { value: maps[0] }, uOk: { value: maps[1] }, uFar: { value: far }, uDone: { value: 0 }, uTime: { value: 0 }, uHot: { value: 0 }, uLit: { value: 1 }, uPane: { value: new Color() }, uOrange: { value: new Color(ORANGE) }, uGreen: { value: new Color(GREEN) } };
   const face = new MeshStandardMaterial({ color: "#05070a", roughness: 0.07, metalness: 0 }); face.toneMapped = false; // the interface keeps its exact colours
   face.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -126,6 +128,8 @@ float pill(vec2 p, vec2 h, float r) { vec2 q = abs(p) - h + r; return length(max
   let goal = 0, time = 0.9;
   const phone: Phone = {
     root, footprint: [4.2, 8.2], angle: -0.3, parts: { screen: glass },
+    dusk(k) { u.uLit.value = mix(1, 0.86, k); u.uPane.value.lerpColors(PANE[0], PANE[1], k); },
+    say: (w) => [false, true].map((ok, i) => () => renew(maps[i], screen(ok, w.phone))),
     approve(on, now = false) { goal = on ? 1 : 0; if (now) u.uDone.value = goal; },
     update(dt, { hot }) {
       const d = u.uDone; if (d.value !== goal) d.value = goal ? Math.min(1, d.value + dt / 1.1) : Math.max(0, d.value - dt / 0.35);

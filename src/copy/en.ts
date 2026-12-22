@@ -2,9 +2,9 @@ import type { Dictionary } from "./types";
 
 export const en: Dictionary = {
   meta: {
-    title: "Nicolás Hidalgo — Software Architect & Senior Full-Stack Engineer",
+    title: "Nicolás Hidalgo — Independent Software Architect in Chile",
     description:
-      "Independent software architect in Santiago, Chile. I design and build enterprise web platforms, MCP and AI developer tooling, and secure systems software.",
+      "Freelance software architect and senior full-stack engineer in Santiago, Chile. Web platforms, AI and MCP tooling, RPA automation. Available for consulting.",
   },
   nav: {
     services: "What I do",
@@ -33,7 +33,7 @@ export const en: Dictionary = {
   },
   hero: {
     status: "Available for consulting · Santiago, Chile (CLT)",
-    tagline: "Software architecture · Engineering",
+    tagline: "Freelance software architect · Full-stack engineer",
     title: "Software architecture and systems that hold up in production.",
     lead: "I'm Nicolás Hidalgo, an independent software architect. I help teams design reliable web platforms, give AI agents safe access to real systems, and ship the low-level tooling that holds it all together.",
     ctaPrimary: "Start a conversation",

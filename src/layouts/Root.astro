@@ -1,6 +1,7 @@
 ---
 import "@/styles/globals.css";
 import interUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import { links } from "@/copy/projects";
 import { SITE_URL, htmlLang, localePath, locales, ogLocale, type Locale } from "@/lib/i18n";
 
 interface Props { lang: Locale; title: string; description?: string; noindex?: boolean; /** The page is laid out around the 3D desk, when the browser can draw it. */ desk?: boolean }
@@ -21,16 +22,20 @@ const url = `${SITE_URL}${localePath(lang)}`;
     {noindex ? <meta name="robots" content="noindex" /> : (
       <>
         <meta name="description" content={description} />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
         <meta name="author" content="Nicolás Hidalgo Soto" />
         <link rel="canonical" href={url} />
         {locales.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={`${SITE_URL}${localePath(l)}`} />)}
         <link rel="alternate" hreflang="x-default" href={`${SITE_URL}/`} />
+        <link rel="me" href={links.github} />
+        <link rel="me" href={links.linkedin} />
         <meta property="og:type" content="profile" />
         <meta property="og:url" content={url} />
         <meta property="og:site_name" content="slimes.dev" />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:locale" content={ogLocale[lang]} />
+        {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
         <meta property="og:image" content={`${SITE_URL}/og.jpg`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />

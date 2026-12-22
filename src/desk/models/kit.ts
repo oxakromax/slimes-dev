@@ -1,8 +1,7 @@
 import { take } from "../files";
-import { CanvasTexture, Group, Mesh, MeshStandardMaterial, SRGBColorSpace, type Material, type Object3D } from "three";
+import { CanvasTexture, Group, Mesh, MeshStandardMaterial, SRGBColorSpace, type Material, type Object3D, type Texture } from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import type { Theme } from "../stage";
 import type { Words } from "../words";
 /** What every model file returns from its default export. */
 export interface Model {
@@ -16,8 +15,12 @@ export interface Model {
   parts?: Record<string, Object3D>;
   /** Called on every frame. `hot`: the reader points at it. Return true while something that casts a shadow moves. */
   update?(dt: number, s: { hot: boolean; since: number; open: boolean }): boolean;
+  /** Colours of the theme that no shader reads from `night`: 0 = light, 1 = dark. Called while the theme changes. */
+  dusk?(k: number): void;
+  /** Another language: one job per drawing with words in it. Each one redraws and returns its texture. */
+  say?(words: Words): (() => Texture)[];
 }
-export type Make = (theme: Theme, words: Words) => Promise<Model>;
+export type Make = (words: Words) => Promise<Model>;
 
 /** Load a packed GLB. Parts are found by the name they had in Blender. */
 export async function load(url: string) {
@@ -30,4 +33,6 @@ export async function load(url: string) {
 export function drawing(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 16; return t;
 }
+/** The same texture with a new drawing of the same size. */
+export function renew(t: Texture, fresh: Texture) { t.image = fresh.image; t.needsUpdate = true; return t; }
 export const swap = (o: Mesh, m: Material) => { o.material = m; return o; };

@@ -1,10 +1,10 @@
 import {
   BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, ShaderMaterial, Vector3,
 } from "three";
-import type { Theme } from "../stage";
+import { fade } from "../night";
 import { BOARD, FEET, H, NET_ROOMS, ROOMS, ROUTES, T, type P } from "./data";
 import { copperGeometry, PAPER, pulseGeometry, sheetGeometry, tapeGeometry, TRACES, wallGeometry } from "./geo";
-import { copperMaterial, pulseMaterial, sheetMaterial, tapeMaterial, veilGeometry, veilMaterial, wallMaterial, type Live } from "./mat";
+import { copperMaterial, pulseMaterial, sheetMaterial, tapeMaterial, VEIL, veilGeometry, veilMaterial, wallMaterial, type Live } from "./mat";
 import { drawField, drawGrain, drawInk } from "./plan";
 export { BOARD, D, H, MAIN, NET_ROOMS, NETS, ROOMS, ROUTES, T, W, WALLS, type BoardTheme, type Room } from "./data";
 
@@ -22,17 +22,20 @@ export class Board {
   private lanes: Lane[][];
   private walls: { mesh: Mesh; y: Float32Array; build: number };
   /** `parts`: one group per room, in the order of ROOMS, each modelled around its own origin and resting on y = 0.05. */
-  constructor(theme: Theme, private parts: Group[]) {
-    const t = BOARD[theme], { root, model } = this, live: Live = (this.live = { uFront: { value: 99 }, uBuild: { value: 1 }, uOff: { value: ROOMS.map(() => 0) }, uNet: { value: NET_ROOMS.map(() => 0) }, uAlt: { value: 0 }, uGrain: { value: drawGrain() }, uField: { value: drawField() } });
+  constructor(private parts: Group[]) {
+    const t = BOARD.light, { root, model } = this, live: Live = (this.live = { uFront: { value: 99 }, uBuild: { value: 1 }, uOff: { value: ROOMS.map(() => 0) }, uNet: { value: NET_ROOMS.map(() => 0) }, uAlt: { value: 0 }, uGrain: { value: drawGrain() }, uField: { value: drawField() } });
     const put = (name: string, g: BufferGeometry, m: MeshStandardMaterial | ShaderMaterial, casts: boolean, to: Group = root) => { const o = new Mesh(g, m); o.name = name; o.castShadow = casts; o.receiveShadow = true; to.add(o); return o; };
-    put("sheet", sheetGeometry(), sheetMaterial(t, live, drawInk()), true);
+    const sheet = sheetMaterial(t, live, drawInk()), foam = wallMaterial(t, live); put("sheet", sheetGeometry(), sheet.material, true);
     put("copper", copperGeometry(t.copper), copperMaterial(live), false);
     put("tape", tapeGeometry(), tapeMaterial(live), true);
-    const wall = put("walls", wallGeometry(), wallMaterial(t, live), true, model), rest = wall.geometry.getAttribute("position") as BufferAttribute; rest.setUsage(DynamicDrawUsage); wall.frustumCulled = false;
+    const wall = put("walls", wallGeometry(), foam, true, model), rest = wall.geometry.getAttribute("position") as BufferAttribute; rest.setUsage(DynamicDrawUsage); wall.frustumCulled = false;
     this.walls = { mesh: wall, y: Float32Array.from({ length: rest.count }, (_, i) => rest.getY(i)), build: 1 };
 
     parts.forEach((g, i) => { g.position.set(ROOMS[i].at[0], 0, ROOMS[i].at[1]); model.add(g); });
     for (const r of ROOMS) { const w = r.w - T, h = H * 0.96, d = r.d - T, o = put("veil " + r.id, veilGeometry(w, h, d), veilMaterial(t.sheet, [w / 2, h / 2, d / 2]), false, model); o.position.set(r.x + r.w / 2, PAPER + 0.01 + h / 2, r.z + r.d / 2); o.receiveShadow = o.visible = false; o.renderOrder = 5; this.covers.push(o); }
+
+    const d = BOARD.dark, paper = fade(t.sheet, d.sheet), line = fade(t.line, d.line), card = fade(t.wall, d.wall), veil = fade(t.sheet, d.sheet, VEIL), veils = this.covers.map((c) => (c.material as ShaderMaterial).uniforms.uColor.value);
+    this.dusk = (k) => { paper(sheet.uSheet.value, k); line(sheet.uLine.value, k); card(foam.color, k); for (const c of veils) veil(c, k); };
 
     this.pulses = new InstancedMesh(pulseGeometry(), pulseMaterial(t.pulse), 46); this.pulses.name = "pulses"; this.pulses.frustumCulled = false; this.pulses.renderOrder = 3; root.add(this.pulses);
     this.lanes = ROUTES.map((r) => Array.from({ length: LANES }, (_, k) => lane(r, k)));
@@ -40,6 +43,8 @@ export class Board {
     this.update(0, 1, 99, 1);
   }
   private live: Live;
+  /** The colours of the paper, between the light theme (0) and the dark one (1). */
+  readonly dusk: (k: number) => void;
   private flow: { route: number; lane: number; u: number; v: number; s: number }[] = [];
   private covers: Mesh[] = [];
   readonly down = new Set<number>();

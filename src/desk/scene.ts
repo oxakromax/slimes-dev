@@ -1,8 +1,9 @@
-import { Plane, Raycaster, Vector2, Vector3 } from "three";
+import { Plane, Raycaster, Vector2, Vector3, type Texture } from "three";
 import type { Locale } from "@/lib/i18n";
 import { LOWER } from "./bench";
 import type { Chapters } from "./chapters";
 import { makeParts } from "./models/parts";
+import { night } from "./night";
 import { Board } from "./plan/board";
 import { MAIN, ROOMS } from "./plan/data";
 import { Stage, damp, loadScans, smooth, type Theme } from "./stage";
@@ -37,6 +38,10 @@ export interface DeskScene {
   toggleRoom(i: number): void;
   hover(i: number): void;
   calm(on: boolean): void;
+  /** Day turns into night, or back. The scene stays the same. */
+  theme(t: Theme): void;
+  /** Paints the words of the objects again, one drawing per frame. */
+  say(l: Locale): void;
   /** The page changed size or height. */
   layout(): void;
   dispose(): void;
@@ -79,6 +84,8 @@ function travel(a: Cam, b: Cam, f: number) {
   c.d += far * 0.7 * hop;
   return c;
 }
+/** Seconds that the change of theme takes. */
+const NIGHTFALL = 0.9;
 const quint = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * c * (c * (c * 6 - 15) + 10); };
 
 // ---- the opening: a hand that solders the drawing ----------------------------------------------------------------------
@@ -100,15 +107,16 @@ function handAt(t: number) {
 const WORK = V(0.5, 0.74, -0.52).normalize(), SIDE = V(0.72, 0.6, 0.2).normalize();
 
 export async function mountScene(o: SceneOptions): Promise<DeskScene> {
-  const { canvas, theme, chapters } = o, { ids } = chapters;
+  const { canvas, chapters } = o, { ids } = chapters;
   await Promise.all(['700 20px "JetBrains Mono Variable"', '650 20px "Inter Variable"'].map((f) => document.fonts.load(f)));
   const stage = new Stage(canvas), { camera, renderer, scene } = stage;
-  let table: Table, board: Board;
+  let table: Table, board: Board, dusk: (k: number) => void;
   try {
-    const words = WORDS[o.locale], [scans, parts, things] = await Promise.all([loadScans(), makeParts(theme), Table.load(theme, words)]);
+    const words = WORDS[o.locale], [scans, parts, things] = await Promise.all([loadScans(), makeParts(), Table.load(words)]);
     o.onBuilt();
-    board = new Board(theme, parts);
-    table = new Table(scene, stage, scans, theme, words, things);
+    board = new Board(parts.groups);
+    table = new Table(scene, stage, scans, words, things);
+    dusk = (k) => { night.value = k; parts.dusk(k); board.dusk(k); table.dusk(k); };
   } catch (e) { stage.dispose(); throw e; }
   scene.add(table.root, board.root);
 
@@ -137,6 +145,8 @@ export async function mountScene(o: SceneOptions): Promise<DeskScene> {
   let calm = o.calm; const opening = o.opening && !calm;
   let T = opening ? 0 : END, build = opening ? 0 : 1, front = opening ? -11 : 99, power = opening ? 0 : 1;
   let day = 0, act = ids[0], since = 0, clock = 0, u = 0, manual: number[] = [], mode: "auto" | Mode = "auto", hot = -1, dirty = true;
+  let dark = o.theme === "dark" ? 1 : 0, shade = dark, locale = o.locale, words: (() => Texture)[] = [];
+  dusk(shade);
   let mx = 0, my = 0, px = 0, py = 0, placed = false, shown = -1;
   const pose = { ...hero }, vel = Object.fromEntries(KEYS.map((k) => [k, 0])) as unknown as Cam, lastFocus = V(99, 0, 99);
 
@@ -146,6 +156,7 @@ export async function mountScene(o: SceneOptions): Promise<DeskScene> {
     if (now !== act) { act = now; since = 0; mode = "auto"; }
     if (T < END) T = Math.min(END, T + dt * (u > 0.04 ? 3 : 1)); // whoever scrolls on does not have to wait
     let moving = T < END;
+    if (shade !== dark) { const by = dt / NIGHTFALL; shade = calm ? dark : dark ? Math.min(1, shade + by) : Math.max(0, shade - by); dusk(smooth(shade)); moving = true; }
 
     // camera: scroll sets the goal, inertia gets there
     let goal = travel(poses[i], poses[i + 1], f);
@@ -243,11 +254,12 @@ export async function mountScene(o: SceneOptions): Promise<DeskScene> {
     id = requestAnimationFrame(frame);
     const raw = (t - last) / 1000; last = t;
     if (document.hidden) return;
+    const job = words.shift(); if (job) { renderer.initTexture(job()); if (!words.length) shown = -1; }
     if (calm) { const n = Math.round(chapters.at()); if (n !== shown) { shown = n; settle(); } return; }
     // a slow frame must not slow the hand down
     const n = Math.max(1, Math.ceil(Math.min(0.2, raw) * 45)), dt = Math.max(0.001, Math.min(0.2, raw)) / n;
     for (let k = 1; k <= n; k++) step(dt, k === n);
-    if (!o.full && raw < 1) pace(raw);
+    if (!o.full && !job && raw < 1) pace(raw);
   }
 
   layout();
@@ -258,6 +270,8 @@ export async function mountScene(o: SceneOptions): Promise<DeskScene> {
   return {
     mode(m) { mode = m; since = m === "tool" ? 0 : 10; shown = -1; },
     toggleRoom, hover, layout,
+    theme(t) { const to = t === "dark" ? 1 : 0; if (to !== dark) { dark = to; shown = -1; } },
+    say(l) { if (l !== locale) { locale = l; words = table.say(WORDS[l]); } },
     calm(yes) { calm = yes; shown = -1; slow = 0; fresh = 3; },
     dispose() { cancelAnimationFrame(id); off.abort(); stage.dispose(); },
   };
