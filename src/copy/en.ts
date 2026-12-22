@@ -248,7 +248,7 @@ export const en: Dictionary = {
     title: "The next sheet is blank.",
     lead: "Have a system to design, rescue or scale? Tell me about the system, the team and the constraint. I'll give you an honest read on whether I'm the right fit.",
     emailLabel: "Email",
-    overlap: "Based in Santiago, Chile. Working hours overlap with US East, Brazil and most of Latin America.",
+    overlap: "Based in Santiago, Chile, and working on Chile time. My hours overlap with US East, Brazil and most of Latin America.",
     links: { github: "Open-source work", linkedin: "Career history" },
   },
   footer: {

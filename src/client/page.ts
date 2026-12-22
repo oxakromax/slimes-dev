@@ -52,14 +52,35 @@ function mark(again = false) {
   const anchor = ui.links.find((a) => a.dataset.group === group)?.getAttribute("href");
   for (const a of all<HTMLAnchorElement>("[data-lang]")) a.hash = group === "h" || !anchor ? "" : anchor;
 }
+/** A section grows by what is open in it, so the room around its sheet, and the sheet itself, stay where they are. */
+function place() {
+  for (const e of chapters.els) {
+    let grown = 0;
+    for (const d of e.querySelectorAll("details[open]")) grown += d.lastElementChild!.getBoundingClientRect().bottom - d.firstElementChild!.getBoundingClientRect().bottom;
+    e.style.setProperty("--grown", `${Math.round(grown)}px`);
+  }
+  chapters.measure(desk.clientHeight || innerHeight);
+}
+/** Opens or closes an entry and keeps its title where it is on the screen, also when the entry above it closes. */
+function unfold(d: HTMLDetailsElement, open = !d.open) {
+  const title = d.querySelector("summary")!, top = () => title.getBoundingClientRect().top, before = top(), staged = "desk" in root.dataset;
+  const own = chapters.els.indexOf(d.closest<HTMLElement>("[data-act]")!), away = () => chapters.at() - own, inside = staged && away() === 0;
+  d.open = open;
+  if (staged) { chapters.hold(); place(); }
+  scrollBy({ top: top() - before, behavior: "instant" });
+  if (!staged) return;
+  if (Math.abs(away()) > 0.75) scrollTo({ top: chapters.scrollFor(own + 0.75 * Math.sign(away())), behavior: "instant" }); // leaves room for the chapter next to it
+  if (inside || Math.abs(away()) > 0.45) chapters.hold(own);
+}
 function measure() {
   if (!("desk" in root.dataset)) return;
+  place();
   // A link lands with the chapter in the middle of the screen, unless that hides the first lines of a tall sheet under the header.
   for (const e of chapters.els) {
     const sheet = e.querySelector<HTMLElement>(".sheet");
     if (e.id && sheet) e.style.scrollMarginTop = `${Math.round(Math.max((innerHeight - e.offsetHeight) / 2, 76 - sheet.offsetTop))}px`;
   }
-  chapters.measure(desk.clientHeight || innerHeight); scene?.layout(); mark();
+  scene?.layout(); mark();
 }
 const onScroll = () => mark();
 
@@ -88,7 +109,7 @@ function giveUp(e: unknown) {
   const link = scene ? null : document.getElementById(location.hash.slice(1)); // the page may still be on its way to it
   turn++; scene?.dispose(); scene = undefined;
   enter(); delete root.dataset.desk; delete root.dataset.sheets;
-  for (const c of chapters.els) c.style.scrollMarginTop = "";
+  for (const c of chapters.els) { c.style.scrollMarginTop = ""; c.style.removeProperty("--grown"); }
   const place = link ?? (act && act !== chapters.ids[0] ? chapters.els[chapters.ids.indexOf(act)] : null);
   place?.scrollIntoView({ block: "start", behavior: "instant" });
 }
@@ -125,7 +146,7 @@ async function start(opening: boolean) {
       canvas, theme: currentTheme(), locale: desk.dataset.locale as Locale, chapters, calm, opening, full: /[?&]3d=full/.test(location.search),
       onBuilt: () => progress({ built: 1 }), onRooms: showRooms, onMemory: showMemory, onCalm: () => { calm = true; },
       onHover: (i) => ui.things.forEach((d, k) => d.classList.toggle("hot", k === i)),
-      onPick: (i) => { ui.things[i].open = true; },
+      onPick: (i) => { unfold(ui.things[i], true); ui.things[i].scrollIntoView({ block: "nearest" }); }, // it may be off the screen
     });
     if (mine !== turn) { next.dispose(); canvas.remove(); return; } // the page gave up meanwhile
     scene = next;
@@ -151,6 +172,7 @@ function bind() {
   for (const b of all<HTMLButtonElement>("[data-more]")) click(b, () => { b.ariaExpanded = "true"; });
   for (const b of modes) click(b, () => scene?.mode(b.dataset.mode as Mode));
   rooms.forEach((b, i) => click(b, () => scene?.toggleRoom(i)));
+  for (const d of all<HTMLDetailsElement>("[data-act] details")) d.querySelector("summary")!.addEventListener("click", (e) => { e.preventDefault(); unfold(d); });
   things.forEach((d, i) => {
     d.addEventListener("pointerenter", () => scene?.hover(i));
     d.addEventListener("pointerleave", () => scene?.hover(-1));
@@ -172,11 +194,11 @@ async function speak(path: string, url?: string) {
   if (mine !== asked) return;
   if (!page) { location.assign(url ?? path); return; }
   const plain = !("desk" in root.dataset); if (plain) chapters.measure(innerHeight);
-  const at = chapters.at(), end = document.documentElement.scrollHeight - scrollY, last = chapters.ids.length - 1;
+  const at = chapters.at(), into = Number.isInteger(at) ? scrollY - chapters.scrollFor(at) : 0, end = document.documentElement.scrollHeight - scrollY, last = chapters.ids.length - 1;
   put(page, plain ? "" : act); shownPath = path; if (url) history.pushState(null, "", url);
   chapters.els = all("[data-act]"); bind();
   if (plain) chapters.measure(innerHeight); else { measure(); mark(true); showRooms(off, alive); }
-  if (at > 0) scrollTo({ top: at < last ? chapters.scrollFor(at) : document.documentElement.scrollHeight - end, behavior: "instant" });
+  if (at > 0) scrollTo({ top: at < last ? chapters.scrollFor(at) + into : document.documentElement.scrollHeight - end, behavior: "instant" });
   scene?.say(desk.dataset.locale as Locale);
 }
 addEventListener("popstate", () => { if (location.pathname !== shownPath) void speak(location.pathname); });

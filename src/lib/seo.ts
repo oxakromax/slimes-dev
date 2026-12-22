@@ -34,7 +34,7 @@ export function graph(lang: Locale) {
       },
       ...t.services.items.map((s, i) => ({
         "@type": "Service", "@id": `${url}#service-${i + 1}`, name: s.title, serviceType: s.title, description: `${s.summary} ${s.items.join(". ")}.`, provider: person,
-        areaServed: ["Chile", "Brazil", "United States"].map((name) => ({ "@type": "Country", name })),
+        areaServed: { "@type": "Country", name: "Chile" },
       })),
       ...projects.map((p) => {
         const about = { "@id": `${url}#${p.id}`, name: p.name, description: t.projects.copy[p.id].hook, keywords: p.tags.join(", "), author: person };

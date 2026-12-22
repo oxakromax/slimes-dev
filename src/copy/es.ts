@@ -258,7 +258,7 @@ export const es: Dictionary = {
     title: "La próxima hoja está en blanco.",
     lead: "¿Necesitas diseñar, rescatar o escalar un sistema? Cuéntame del sistema, el equipo y tus restricciones. Te diré con franqueza si soy la persona indicada.",
     emailLabel: "Correo",
-    overlap: "Desde Santiago de Chile. Horario compatible con la costa este de EE. UU., Brasil y casi toda Latinoamérica.",
+    overlap: "Desde Santiago de Chile, en horario de Chile. Es compatible con la costa este de EE. UU., Brasil y casi toda Latinoamérica.",
     links: { github: "Código abierto", linkedin: "Trayectoria" },
   },
   footer: {

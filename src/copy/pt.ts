@@ -257,7 +257,7 @@ export const pt: Dictionary = {
     title: "A próxima folha está em branco.",
     lead: "Precisa projetar, resgatar ou escalar um sistema? Conte sobre o sistema, o time e as restrições. Digo com franqueza se sou a pessoa certa.",
     emailLabel: "E-mail",
-    overlap: "Em Santiago, Chile. Horário compatível com a costa leste dos EUA, o Brasil e quase toda a América Latina.",
+    overlap: "Em Santiago, Chile, no horário do Chile. É compatível com a costa leste dos EUA, o Brasil e quase toda a América Latina.",
     links: { github: "Código aberto", linkedin: "Trajetória" },
   },
   footer: {

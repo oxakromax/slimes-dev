@@ -206,7 +206,8 @@ html[data-desk] { scroll-padding-top: 0; }
 [data-sheets] .act:not(.on) .sheet:not(:focus-within) { pointer-events: none; }
 [data-desk] main { position: relative; z-index: 2; pointer-events: none; }
 [data-desk] .hero-text > *, [data-desk] .sheet, [data-desk] .controls > * { pointer-events: auto; }
-[data-desk] .act { --tall: 110vh; display: flex; align-items: center; min-height: var(--tall); scroll-margin-top: calc((100vh - var(--tall)) / 2); } /* page.ts corrects it for sheets that would end up under the header */
+[data-desk] .bench details { scroll-margin: 80px 0 16px; }
+[data-desk] .act { --tall: 110vh; display: flex; align-items: center; min-height: calc(var(--tall) + var(--grown, 0px)); transition-property: none; scroll-margin-top: calc((100vh - var(--tall)) / 2); } /* page.ts corrects it for sheets that would end up under the header */
 [data-desk] .act-short { --tall: 78vh; }
 [data-desk] .hero { --tall: calc(100vh - 64px); scroll-margin-top: 64px; flex-direction: column; align-items: flex-start; }
 [data-desk] .hero-text { margin: auto 0; padding-top: 20px; }
