@@ -46,7 +46,7 @@ const url = `${SITE_URL}${localePath(lang)}`;
         try { s = localStorage.getItem("theme"); } catch (e) {}
         d.dataset.theme = s === "dark" || s === "light" ? s : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         var c = navigator.connection;
-        if (desk && window.WebGL2RenderingContext && !(c && c.saveData) && !/[?&]3d=off/.test(location.search)) d.dataset.desk = "";
+        if (desk && window.WebGL2RenderingContext && !(c && c.saveData) && !/[?&]3d=off/.test(location.search)) d.dataset.desk = d.dataset.loading = "";
       })();
     </script>
   </head>

@@ -1,3 +1,4 @@
+import { take } from "../files";
 import { CanvasTexture, Group, Mesh, MeshStandardMaterial, SRGBColorSpace, type Material, type Object3D } from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -20,7 +21,7 @@ export type Make = (theme: Theme, words: Words) => Promise<Model>;
 
 /** Load a packed GLB. Parts are found by the name they had in Blender. */
 export async function load(url: string) {
-  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url), root = new Group(); root.add(scene);
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await take(url), ""), root = new Group(); root.add(scene);
   scene.traverse((o) => { if (!(o instanceof Mesh)) return; o.castShadow = o.receiveShadow = true; const m = o.material as MeshStandardMaterial; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8; });
   const part = <T extends Object3D = Mesh>(name: string) => { const o = scene.getObjectByName(name); if (!o) throw new Error(`no part called ${name}`); return o as T; };
   return { root, part };

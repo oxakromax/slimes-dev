@@ -57,7 +57,9 @@ npm run deploy   # check, build and deploy (needs access to the account in cloud
 **Models.** Blender scripts, one folder per object: `build.py` writes `raw.glb` and the baked textures, and
 `node scripts/models/lib/pack.mjs <name>` (after `npm install` in `lib/`) compresses them into the `.glb` that goes to
 `src/desk/models/`. Screens, stamps and labels are drawn on a canvas in the browser, in the
-language of the page. The letter, the city map and its ticket stay in Spanish: they come from a desk in Chile.
+language of the page. On the city map, only the proper names of streets and districts stay in Spanish.
+
+A loading screen covers the page until the desk has been drawn. `src/desk/files.ts` asks for every model as soon as the page script runs, and the percentage counts the bytes that really arrive. After 3 seconds there is a button to enter without waiting, any key does the same, and after 15 seconds the screen leaves by itself.
 
 ## License
 

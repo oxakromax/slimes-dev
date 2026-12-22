@@ -41,6 +41,8 @@ export const en: Dictionary = {
     proof: ["Building software since 2015", "Tech lead since 2021", "Co-founder of 2 software companies"],
   },
   desk: {
+    loading: "Setting up the desk",
+    enter: "Enter without waiting",
     start: "The plan",
     rail: "Chapters",
     rooms: {
@@ -242,7 +244,7 @@ export const en: Dictionary = {
       { group: "Cloud & infra", items: "Cloudflare Workers, Azure, AWS, GCP, Linux, systemd" },
       { group: "AI & automation", items: "MCP, Anthropic API, Gemini, UiPath, SAP, Infor M3" },
     ],
-    education: "Computer & Telecommunications Engineering (6-year Chilean Ingeniería Civil degree) · Universidad Finis Terrae, 2018–2023",
+    education: "Computer & Telecommunications Engineering (Ingeniería Civil, a five-year degree in Chile) · Universidad Finis Terrae. Coursework 2018–2022, thesis defended in 2023.",
   },
   contact: {
     index: "05",

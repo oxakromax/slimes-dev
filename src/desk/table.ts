@@ -9,7 +9,6 @@ import deskUrl from "./textures/desk.avif?url";
 import { BOARD, NETS, NET_ROOMS, ROOMS } from "./plan/data";
 import { Bench, BENCH } from "./bench";
 import type { Words } from "./words";
-import type { Model } from "./models/kit";
 import makeIron from "./models/iron";
 import makePhone, { type Phone } from "./models/phone";
 import makeTray, { type Tray } from "./models/tray";
@@ -48,14 +47,15 @@ export class Table {
   bench: Bench;
   readonly rest = { tip: V(15.2, 1.05, -4.2), dir: V(-0.42, 0.5, -0.76).normalize() };
 
-  static async create(scene: Scene, lights: { key: DirectionalLight; rim: DirectionalLight }, scans: Scans, theme: Theme, words: Words) {
+  static async load(theme: Theme, words: Words) {
     const load = async (u: string) => { const t = await new TextureLoader().loadAsync(u); t.colorSpace = SRGBColorSpace; t.anisotropy = 16; return t; };
     const [wood, photo, iron, phone, tray, ...bench] = await Promise.all([load(deskUrl), load("/img/nicolas-640.webp"), makeIron(theme, words), makePhone(theme, words) as Promise<Phone>, makeTray(theme, words) as Promise<Tray>, ...BENCH.map(([, make]) => make(theme, words))]);
     wood.wrapS = wood.wrapT = RepeatWrapping;
-    return new Table(scene, lights, scans, wood, photo, theme, words, { iron, phone, tray, bench });
+    return { wood, photo, iron, phone, tray, bench };
   }
 
-  constructor(private scene: Scene, private lights: { key: DirectionalLight; rim: DirectionalLight }, scans: Scans, wood: Texture, photo: Texture, private theme: Theme, words: Words, made: { iron: Model; phone: Phone; tray: Tray; bench: Model[] }) {
+  constructor(private scene: Scene, private lights: { key: DirectionalLight; rim: DirectionalLight }, scans: Scans, private theme: Theme, words: Words, made: Awaited<ReturnType<typeof Table.load>>) {
+    const { wood, photo } = made;
     const dark = theme === "dark", ink = BOARD[theme];
     const mat = (o: object) => new MeshPhysicalMaterial(o);
     const mesh = (g: BufferGeometry, m: Material | Material[], to: Group = this.root, x = 0, y = 0, z = 0) => { const o = new Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; to.add(o); return o; };

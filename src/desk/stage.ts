@@ -43,6 +43,7 @@ export class Stage {
 
   constructor(readonly canvas: HTMLCanvasElement) {
     const r = (this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true }));
+    r.debug.checkShaderErrors = import.meta.env.DEV; // asking for the errors makes the page wait for every shader
     r.toneMapping = ACESFilmicToneMapping;
     r.shadowMap.enabled = true;
     r.shadowMap.type = PCFShadowMap;

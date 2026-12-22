@@ -40,14 +40,14 @@ function ink(g: CanvasRenderingContext2D, w: number, h: number, tint: string, bo
   g.putImageData(a, 0, 0);
 }
 
-const page = (mark: CanvasImageSource) => drawing(1024, 1024, (g) => {
+const page = (mark: CanvasImageSource, letter: Words["letter"]) => drawing(1024, 1024, (g) => {
   // The letter: written by a machine, corrected by a person.
   g.save(); g.beginPath(); g.rect(0, 0, 1024, STRIP - 8); g.clip(); g.fillStyle = "rgba(247,214,74,.62)"; g.save(); g.translate(0, 268); g.rotate(-0.006); g.beginPath(); g.moveTo(74, 6); g.lineTo(840, -1); g.lineTo(846, 37); g.lineTo(70, 42); g.fill(); g.restore();
   g.fillStyle = TYPE; g.font = `480 29px ${MONO}`; g.textBaseline = "alphabetic"; const X = 84;
-  ([[74, "Vimos que su equipo coordina los despachos"], [118, "de tres ciudades con planillas, y que cada"], [162, "cambio se avisa por teléfono. Podemos dejar"], [206, "esa coordinación en un solo lugar."], [298, "Son unas seis horas menos por semana."], [388, "¿Le acomoda conversar el jueves a las 10:00?"], [470, "Saludos,"], [716, "Equipo comercial"]] as [number, string][]).forEach(([y, s]) => g.fillText(s, X, y));
+  const time = letter[5].indexOf("10:00"); [74, 118, 162, 206, 298, 388, 470, 716].map((y, i) => [y, letter[i]] as const).forEach(([y, s]) => g.fillText(s, X, y));
   g.strokeStyle = PENCIL; g.lineWidth = 3.4; g.globalAlpha = 0.9; const cw = g.measureText("0").width;
-  hand(g, X + cw * 38 - 4, 378, 1, [[0, 0, 28, -6, 52, 0, 88, -7], [3, 5, 38, -1, 60, 2, 86, -3]]);
-  hand(g, X + cw * 38 - 2, 352, 1.35, [[2, -22, 10, -30, 10, -30, 8, -14, 8, 0], [24, -22, 32, -30, 32, -30, 30, -14, 29, 0], [41, -18, 42, -17], [40, -5, 41, -4], [50, -26, 58, -32, 66, -26, 60, -17, 55, -16, 66, -14, 66, -3, 54, 2, 48, -4], [84, -30, 74, -24, 74, -6, 84, 2, 94, -8, 92, -26, 82, -30]]);
+  hand(g, X + cw * time - 4, 378, 1, [[0, 0, 28, -6, 52, 0, 88, -7], [3, 5, 38, -1, 60, 2, 86, -3]]);
+  hand(g, X + cw * time - 2, 352, 1.35, [[2, -22, 10, -30, 10, -30, 8, -14, 8, 0], [24, -22, 32, -30, 32, -30, 30, -14, 29, 0], [41, -18, 42, -17], [40, -5, 41, -4], [50, -26, 58, -32, 66, -26, 60, -17, 55, -16, 66, -14, 66, -3, 54, 2, 48, -4], [84, -30, 74, -24, 74, -6, 84, 2, 94, -8, 92, -26, 82, -30]]);
   hand(g, 52, 296, 1, [[8, -44, -8, -40, -4, -20, -14, -14, -4, -8, -8, 10, 8, 14]]);
   g.globalAlpha = 1; g.strokeStyle = "#1f3f73"; g.lineWidth = 3.6; // signature
   hand(g, X + 6, 640, 1.25, [[0, 0, 16, -70, 44, -104, 52, -76, 30, -30, 18, 6, 34, -26, 58, -44, 66, -24, 60, -4, 78, -20, 92, -40, 96, -20, 98, -4, 116, -26, 132, -36, 128, -10, 150, -14, 210, -34], [-10, 14, 60, 2, 130, 4, 186, -4]]);
@@ -64,7 +64,7 @@ const make: Make = async (theme, words) => {
   const { tint, dense, cover } = INK[theme];
   const { root, part } = await load(url), body = part("cartas"), stamp = part("stamp"), print = part("print"), mark = part("mark");
   const fresh = drawing(1024, 374, (g) => ink(g, 1024, 374, tint, dense, words.stamp)); const skin = (map: CanvasTexture, roughness: number, k: number) => { map.flipY = false; return new MeshStandardMaterial({ map, roughness, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k }); };
-  const wet = skin(fresh, theme === "dark" ? 1 : 0.7, 3); swap(print, skin(page(fresh.image as HTMLCanvasElement), 0.8, 1)); swap(mark, wet); print.castShadow = mark.castShadow = false; print.renderOrder = 1; mark.renderOrder = 2;
+  const wet = skin(fresh, theme === "dark" ? 1 : 0.7, 3); swap(print, skin(page(fresh.image as HTMLCanvasElement, words.letter), 0.8, 1)); swap(mark, wet); print.castShadow = mark.castShadow = false; print.renderOrder = 1; mark.renderOrder = 2;
 
   const pivot = new Group(), turn = Math.PI / 180; pivot.name = "stamp-pivot"; pivot.position.set(REST[0], REST[1], REST[2]); pivot.rotation.y = REST[3] * turn; root.add(pivot); root.updateMatrixWorld(true); pivot.attach(stamp);
   let t = TIME, was = false, dry = 0; wet.opacity = cover; // dry: 0 = old ink, 1 = just stamped

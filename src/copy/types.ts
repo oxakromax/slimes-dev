@@ -43,6 +43,9 @@ export interface TimelineEntry {
 export type NotedAct = "s1" | "s2" | "s3" | "p1" | "p2" | "r1" | "r2" | "r3" | "r4" | "e1" | "e5";
 
 export interface Desk {
+  /** The screen that covers the page until the 3D desk is drawn, and the way past it. */
+  loading: string;
+  enter: string;
   /** First stop of the chapter rail. */
   start: string;
   rail: string;

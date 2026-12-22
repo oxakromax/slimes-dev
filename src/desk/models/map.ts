@@ -9,10 +9,10 @@ function caster(slope: number) {
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("vHighPrecisionZW =", "gl_Position.z += 0.0009 * gl_Position.w;\n\tvHighPrecisionZW ="); }; return m;
 }
 
-const make: Make = async () => {
+const make: Make = async (_, words) => {
   const { root, part } = await load(url), done = new Set<MeshStandardMaterial>(), sheetCast = caster(4), pinCast = caster(0);
   root.traverse((o) => { if (!(o instanceof Mesh)) return; const m = o.material as MeshStandardMaterial; done.add(m); o.customDepthMaterial = m.name === "atlas" ? pinCast : sheetCast; });
-  const named = (n: string) => [...done].filter((m) => m.name === n), paper = named("frente")[0], a = front(), b = back(a.image as HTMLCanvasElement); a.flipY = b.flipY = false; paper.map = a; paper.needsUpdate = true;
+  const named = (n: string) => [...done].filter((m) => m.name === n), paper = named("frente")[0], a = front(words.map), b = back(a.image as HTMLCanvasElement, words.map); a.flipY = b.flipY = false; paper.map = a; paper.needsUpdate = true;
   root.children[0].position.x += 0.09; // the slopes pull the right side in: centre it again
   // The folded panel borrows the paper's own relief, mirrored: the second column of the sheet, where a crease crosses at the same height and no pin does.
   const relief = paper.normalMap!.clone(), wide = (2 * BACK.k) / BACK.w; relief.repeat.set(-0.25 / wide, 1); relief.offset.set(0.5, 0); relief.needsUpdate = true;

@@ -41,6 +41,8 @@ export const es: Dictionary = {
     proof: ["Desarrollando software desde 2015", "Líder técnico desde 2021", "Cofundador de 2 empresas de software"],
   },
   desk: {
+    loading: "Preparando la mesa",
+    enter: "Entrar sin esperar",
     start: "El plano",
     rail: "Capítulos",
     rooms: {
@@ -252,7 +254,7 @@ export const es: Dictionary = {
       { group: "Nube e infra", items: "Cloudflare Workers, Azure, AWS, GCP, Linux, systemd" },
       { group: "IA y automatización", items: "MCP, Anthropic API, Gemini, UiPath, SAP, Infor M3" },
     ],
-    education: "Ingeniería Civil en Informática y Telecomunicaciones · Universidad Finis Terrae, 2018–2023",
+    education: "Ingeniería Civil en Informática y Telecomunicaciones · Universidad Finis Terrae. Egreso en 2022, defensa de tesis en 2023.",
   },
   contact: {
     index: "05",

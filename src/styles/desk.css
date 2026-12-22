@@ -140,6 +140,44 @@ html:not([data-desk]) .hero { display: flex; flex-direction: column-reverse; }
   html:not([data-desk]) .hero > .still { order: 2; margin: 0; }
 }
 
+/* ---- while the desk loads ---- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: linear-gradient(var(--grid) 1px, transparent 1px) center / 40px 40px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) center / 40px 40px, var(--bg-canvas);
+  --grid: color-mix(in srgb, var(--border-hairline) 45%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s, visibility 0s 0.5s;
+}
+[data-loading] .loader { opacity: 1; visibility: visible; animation: loader-out 0.5s 15s forwards; }
+@keyframes loader-out { to { opacity: 0; visibility: hidden; } }
+.loader svg { display: block; width: 112px; margin: 0 auto; }
+.loader path { fill: none; stroke-width: 5; }
+.loader .track { stroke: var(--border-strong); }
+.loader .solder { stroke: #f07a14; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--done, 0)); transition: stroke-dashoffset 0.3s linear; }
+.loader .ink { fill: var(--text-heading); }
+.loader .wire { stroke: var(--brand-link); stroke-width: 6; }
+.loader .pad { fill: var(--brand-link); }
+.loader p { display: flex; align-items: center; margin-top: 26px; font: 13px/1.5 var(--font-mono); color: var(--text-muted); }
+.loader p span { width: 5ch; text-align: right; color: var(--text-heading); font-variant-numeric: tabular-nums; }
+.loader i { width: 7px; height: 7px; margin-right: 10px; border-radius: 50%; background: #f07a14; animation: loader-led 0.9s ease-in-out infinite alternate; }
+@keyframes loader-led { to { opacity: 0.25; } }
+/* The way past only shows up when the wait gets long. Its place is kept, so nothing moves. */
+.loader .btn { margin-top: 22px; opacity: 0; visibility: hidden; animation: loader-enter 0.4s 3s forwards; }
+@keyframes loader-enter { to { opacity: 1; visibility: visible; } }
+[data-loading] #desk canvas { transition: none; }
+/* globals.css takes the delays away, and here they are waits, not decoration. */
+@media (prefers-reduced-motion: reduce) {
+  .loader i { animation: none !important; }
+  .loader .btn { animation-delay: 3s !important; }
+  [data-loading] .loader { animation-delay: 15s !important; }
+}
+
 /* ---- with the desk ---- */
 #desk, #desk canvas { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
 #desk { z-index: 0; background: url("/img/desk/start-light.webp") center / cover; }
@@ -214,7 +252,7 @@ html[data-desk] { scroll-padding-top: 0; }
   [data-desk] .bench .hook { display: block; }
 }
 @media print {
-  header, #desk, .veil, .rail, .controls, .more, .copy, .sheet-note { display: none !important; }
+  header, #desk, .loader, .veil, .rail, .controls, .more, .copy, .sheet-note { display: none !important; }
   .act { min-height: 0 !important; padding: 0 0 14px !important; }
   .sheet { width: 100% !important; max-width: none !important; margin: 0 !important; opacity: 1 !important; transform: none !important; break-inside: avoid; }
   .extra { display: block !important; }

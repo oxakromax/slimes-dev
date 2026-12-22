@@ -4,6 +4,7 @@ import Experience from "@/components/Experience.astro";
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
 import Hero from "@/components/Hero.astro";
+import Loader from "@/components/Loader.astro";
 import Principles from "@/components/Principles.astro";
 import Projects from "@/components/Projects.astro";
 import Rail from "@/components/Rail.astro";
@@ -33,6 +34,7 @@ const jsonLd = {
 ---
 <Root lang={lang} title={t.meta.title} description={t.meta.description} desk>
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-on-brand">{t.ui.skip}</a>
+  <Loader {t} />
   <Header {lang} {t} />
   {/* The desk: one fixed picture behind the whole page. The scripts put the canvas in it. */}
   <div id="desk" class="desk-only" data-locale={lang} aria-hidden="true"></div>

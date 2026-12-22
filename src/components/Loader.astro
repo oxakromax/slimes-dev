@@ -1,0 +1,28 @@
+---
+import { readdirSync, statSync } from "node:fs";
+import type { Dictionary } from "@/copy/types";
+/** Covers the page until the desk is drawn. `html[data-loading]` shows it; without the desk it never appears. */
+interface Props { t: Dictionary }
+const { t } = Astro.props, dir = "src/desk/models/";
+const bytes = readdirSync(dir).filter((f) => f.endsWith(".glb")).reduce((n, f) => n + statSync(dir + f).size, 0);
+---
+<div class="loader desk-only" data-loader data-bytes={bytes}>
+  <div role="progressbar" aria-label={t.desk.loading} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    {/* The monogram of Logo.astro; its frame is the track that gets soldered. */}
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path class="track" d="M50 97H21A18 18 0 0 1 3 79V21A18 18 0 0 1 21 3H79A18 18 0 0 1 97 21V79A18 18 0 0 1 79 97H50"></path>
+      <path class="solder" pathLength="1" d="M50 97H21A18 18 0 0 1 3 79V21A18 18 0 0 1 21 3H79A18 18 0 0 1 97 21V79A18 18 0 0 1 79 97H50"></path>
+      <g class="ink">
+        <rect x="22" y="26" width="8" height="48"></rect>
+        <rect x="46" y="26" width="8" height="48"></rect>
+        <rect x="70" y="26" width="8" height="48"></rect>
+        <polygon points="22,26 30,26 54,74 46,74"></polygon>
+        <circle cx="26" cy="26" r="5.5"></circle>
+      </g>
+      <path class="wire" d="M54 39C67 39 57 61 70 61"></path>
+      <circle class="pad" cx="50" cy="74" r="5.5"></circle>
+    </svg>
+    <p aria-hidden="true"><i></i>{t.desk.loading}<span data-percent>0%</span></p>
+  </div>
+  <button type="button" class="btn" data-enter>{t.desk.enter}</button>
+</div>

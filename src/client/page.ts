@@ -1,4 +1,5 @@
 import { Chapters } from "@/desk/chapters";
+import { fetchEarly } from "@/desk/files";
 import type { DeskScene, Mode } from "@/desk/scene";
 import type { Theme } from "@/desk/stage";
 import type { Locale } from "@/lib/i18n";
@@ -60,6 +61,20 @@ function measure() {
   chapters.measure(desk.clientHeight || innerHeight); scene?.layout(); mark();
 }
 
+// ---- loading screen --------------------------------------------------------------------------------------------------
+const loader = one("[data-loader]")!, percent = one("[data-percent]")!, bar = loader.querySelector<HTMLElement>("[role=progressbar]")!;
+const steps = { code: 0, bytes: 0, built: 0 };
+/** The share of the wait that is over: mostly what has been downloaded, then the work that is left. */
+function progress(step: Partial<typeof steps>) {
+  Object.assign(steps, step);
+  const p = Math.round(8 * steps.code + 77 * Math.min(1, steps.bytes / Number(loader.dataset.bytes)) + 10 * steps.built);
+  loader.style.setProperty("--done", String(p / 100)); percent.textContent = `${p}%`; bar.ariaValueNow = String(p);
+}
+/** The desk is there, or the visitor would rather not wait. The scene goes on loading behind the page. */
+const enter = () => { delete root.dataset.loading; removeEventListener("keydown", byKey); };
+/** Someone on a keyboard is already moving through the page: never leave the focus under a cover. */
+const byKey = (e: KeyboardEvent) => { if (!["Shift", "Control", "Alt", "Meta"].includes(e.key)) enter(); };
+
 // ---- the desk --------------------------------------------------------------------------------------------------------
 let scene: DeskScene | undefined, loading = false, turn = 0, crashes = 0;
 const still = matchMedia("(prefers-reduced-motion: reduce)"), pause = one<HTMLButtonElement>("[data-pause]")!, pauseLabel = pause.textContent!;
@@ -69,10 +84,12 @@ const setCalm = (on: boolean) => { calm = on; pause.textContent = on ? pause.dat
 /** Without the scene the page goes back to a plain one, with every word in it, at the chapter that was being read. */
 function giveUp(e: unknown) {
   console.warn("The 3D desk could not start.", e);
+  const link = scene ? null : document.getElementById(location.hash.slice(1)); // the page may still be on its way to it
   turn++; scene?.dispose(); scene = undefined; loading = false;
-  delete root.dataset.desk; delete root.dataset.sheets;
+  enter(); delete root.dataset.desk; delete root.dataset.sheets;
   for (const c of chapters.els) c.style.scrollMarginTop = "";
-  if (act && act !== chapters.ids[0]) chapters.els[chapters.ids.indexOf(act)].scrollIntoView({ block: "start", behavior: "instant" });
+  const place = link ?? (act && act !== chapters.ids[0] ? chapters.els[chapters.ids.indexOf(act)] : null);
+  place?.scrollIntoView({ block: "start", behavior: "instant" });
 }
 /** The browser may know WebGL 2 and still have no way to draw with it. */
 function canDraw() {
@@ -103,9 +120,10 @@ async function start(opening: boolean) {
   desk.append(canvas);
   try {
     const { mountScene } = await import("@/desk/scene");
+    progress({ code: 1 });
     const next = await mountScene({
       canvas, theme: currentTheme(), locale: desk.dataset.locale as Locale, chapters, calm, opening, full: /[?&]3d=full/.test(location.search),
-      onRooms: showRooms, onMemory: showMemory, onCalm: () => setCalm(true),
+      onBuilt: () => progress({ built: 1 }), onRooms: showRooms, onMemory: showMemory, onCalm: () => setCalm(true),
       onHover: (i) => things.forEach((d, k) => d.classList.toggle("hot", k === i)),
       onPick: (i) => { things[i].open = true; },
     });
@@ -114,7 +132,7 @@ async function start(opening: boolean) {
     showRooms([], true);
     next.calm(calm); // it may have changed while loading
     canvas.addEventListener("webglcontextlost", () => { if (scene !== next) return; if (++crashes > 2) giveUp(new Error("WebGL context lost")); else void start(false); });
-    requestAnimationFrame(() => canvas.classList.add("ready"));
+    requestAnimationFrame(() => { canvas.classList.add("ready"); enter(); });
     // The pictures under this one go once it covers them. A newer one may already be on its way: that one stays.
     const under = all("#desk canvas"); under.length = under.indexOf(canvas);
     setTimeout(() => { old?.dispose(); for (const c of under) c.remove(); }, 800);
@@ -139,7 +157,11 @@ if ("desk" in root.dataset) {
     d.addEventListener("pointerleave", () => scene?.hover(-1));
     d.addEventListener("toggle", () => d.open && scene?.hover(i));
   });
-  // The words come first: the scene waits until the page itself has loaded.
-  const go = () => void start(true);
-  if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
+  one("[data-enter]")!.addEventListener("click", enter);
+  addEventListener("keydown", byKey);
+  for (const e of ["wheel", "touchmove"]) loader.addEventListener(e, (e) => e.preventDefault(), { passive: false });
+  setTimeout(enter, 15_000); // desk.css does the same, in case this script never runs
+  let bytes = 0;
+  fetchEarly((n) => progress({ bytes: (bytes += n) }));
+  void start(true);
 }

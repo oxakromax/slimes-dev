@@ -27,6 +27,8 @@ export interface SceneOptions {
   /** Object of the bench under the pointer (-1 = none), and object that was clicked. */
   onHover(i: number): void;
   onPick(i: number): void;
+  /** Every model has arrived; what is left is the work of the graphics card. */
+  onBuilt(): void;
   /** The machine cannot keep up, so the scene went calm by itself. */
   onCalm(): void;
 }
@@ -104,9 +106,10 @@ export async function mountScene(o: SceneOptions): Promise<DeskScene> {
   const stage = new Stage(canvas), { camera, renderer, scene } = stage;
   let table: Table, board: Board;
   try {
-    const [scans, parts] = await Promise.all([loadScans(), makeParts(theme)]);
+    const words = WORDS[o.locale], [scans, parts, things] = await Promise.all([loadScans(), makeParts(theme), Table.load(theme, words)]);
+    o.onBuilt();
     board = new Board(theme, parts);
-    table = await Table.create(scene, stage, scans, theme, WORDS[o.locale]);
+    table = new Table(scene, stage, scans, theme, words, things);
   } catch (e) { stage.dispose(); throw e; }
   scene.add(table.root, board.root);
 
@@ -250,7 +253,7 @@ export async function mountScene(o: SceneOptions): Promise<DeskScene> {
 
   layout();
   table.jump(opening ? V(-6.5, 5, -1.5) : table.rest.tip, opening ? WORK : table.rest.dir);
-  if (!calm) { await renderer.compileAsync(scene, camera); table.light(1.5, V(0, 0, 0)); table.everything(() => render(true)); last = performance.now(); }
+  if (!calm) { await renderer.compileAsync(scene, camera); table.light(1.5, V(0, 0, 0)); table.everything(() => { renderer.setViewport(0, 0, 1, 1); render(true); renderer.setViewport(0, 0, w, h); }); /* one pixel is enough to upload it all */ last = performance.now(); }
   frame(last);
 
   return {
