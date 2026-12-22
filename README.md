@@ -44,6 +44,9 @@ npm run start    # serve dist/
 npm run deploy   # check, build and deploy (needs access to the account in cloudflare.config.ts)
 ```
 
+`www.slimes.dev` only redirects to `slimes.dev`. That is a DNS record and a redirect rule ("www to apex") of the Cloudflare
+zone, not part of this deployment.
+
 ## The desk
 
 - Every section with `data-act` is a chapter. `scene.ts` holds the camera, the light and the state of the desk for each
